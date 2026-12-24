@@ -24,28 +24,21 @@ export function ConfigPanel({
 }: ConfigPanelProps) {
   const activePreset = presets.find((p) => p.preset_id === presetId);
   const formatTelefone = (value: string) => {
-    let digits = value.replace(/\D/g, "");
-    if (digits.startsWith("55") && digits.length > 11) digits = digits.slice(2);
-    digits = digits.slice(0, 11);
-    if (!digits) return "";
-
+    const inputDigits = value.replace(/\D/g, "");
+    const digits = (inputDigits.startsWith("55") ? inputDigits.slice(2) : inputDigits).slice(0, 11);
+    if (!digits) return "+55 ";
     const ddd = digits.slice(0, 2);
     const numero = digits.slice(2);
-    const tamanhoPrefixo = digits.length > 10 ? 5 : 4;
-    let formatted = ddd.length === 2 ? `(${ddd})` : `(${ddd}`;
-    if (numero) formatted += ` ${numero.slice(0, tamanhoPrefixo)}`;
-    if (numero.length > tamanhoPrefixo) formatted += `-${numero.slice(tamanhoPrefixo)}`;
+    const prefixo = numero.length > 8 ? 5 : 4;
+    let formatted = `+55 ${ddd ? `(${ddd}` : ""}`;
+    if (digits.length >= 3) formatted += ")";
+    if (numero) formatted += ` ${numero.slice(0, prefixo)}`;
+    if (digits.length >= 8 && numero.length > prefixo) formatted += `-${numero.slice(prefixo)}`;
     return formatted;
   };
-  const localPhoneDigits = (value: string) => {
-    let digits = value.replace(/\D/g, "");
-    if (digits.startsWith("55") && digits.length > 11) digits = digits.slice(2);
-    return digits.slice(0, 11);
-  };
-  const telefoneDigits = localPhoneDigits(telefone);
   const handleTelefoneChange = (value: string) => {
-    const digits = localPhoneDigits(value);
-    onTelefoneChange(digits ? `55${digits}` : "");
+    const formatted = formatTelefone(value);
+    onTelefoneChange(formatted === "+55 " ? "" : formatted);
   };
 
   return (
@@ -104,29 +97,25 @@ export function ConfigPanel({
           >
             WhatsApp (opcional)
           </label>
-          <div className="flex overflow-hidden rounded-lg border border-slate-300 bg-white focus-within:border-indigo-500 focus-within:ring-2 focus-within:ring-indigo-100">
-            <span className="inline-flex shrink-0 items-center border-r border-slate-300 bg-slate-50 px-3 text-sm font-medium text-slate-700">
-              <span aria-hidden="true" className="mr-1.5">🇧🇷</span>+55
-            </span>
-            <input
-              id="telefone-input"
-              type="tel"
-              disabled={disabled}
-              value={formatTelefone(telefoneDigits)}
-              onChange={(e) => handleTelefoneChange(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key !== "Backspace") return;
-                const input = e.currentTarget;
-                const caret = input.selectionStart ?? input.value.length;
-                if (caret > 0 && /[()\- ]/.test(input.value[caret - 1] ?? "")) {
-                  e.preventDefault();
-                  handleTelefoneChange(telefoneDigits.slice(0, -1));
-                }
-              }}
-              placeholder="(11) 99999-8888"
-              className="min-w-0 flex-1 px-3 py-2 text-sm text-slate-800 focus:outline-none disabled:opacity-50"
-            />
-          </div>
+          <input
+            id="telefone-input"
+            type="tel"
+            disabled={disabled}
+            value={telefone || "+55 "}
+            onChange={(e) => handleTelefoneChange(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key !== "Backspace") return;
+              const input = e.currentTarget;
+              const caret = input.selectionStart ?? input.value.length;
+              if (caret > 4 && /[()\- ]/.test(input.value[caret - 1] ?? "")) {
+                e.preventDefault();
+                const digits = input.value.replace(/\D/g, "").replace(/^55/, "").slice(0, -1);
+                handleTelefoneChange(digits);
+              }
+            }}
+            placeholder="+55 (11) 99999-8888"
+            className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-100 disabled:opacity-50"
+          />
         </div>
       </div>
 
