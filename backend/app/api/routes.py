@@ -4,23 +4,33 @@ import re
 from datetime import datetime, timedelta, timezone
 from typing import Optional
 
-from fastapi import APIRouter, BackgroundTasks, Depends, File, Form, HTTPException, Request, UploadFile
+from fastapi import APIRouter, BackgroundTasks, Depends, File, Form, HTTPException, Request, Response, UploadFile
+from fastapi.responses import StreamingResponse
 
 from app.config import Settings
 from app.domain.presets import get_preset, list_presets
+from app.domain.rules import VALID_STATUSES, recompute_batch
+from app.domain.sanitizer import (
+    sanitize_client_name,
+    sanitize_filename_preserving_ext,
+    sanitize_phone,
+)
 from app.schemas import (
     BatchRecord,
     BatchResponse,
     BatchStatus,
+    DocumentStatus,
     HealthResponse,
     MetricasBatchResponse,
     PresetChecklist,
     ProgressoBatchResponse,
+    UpdateDocumentoRequest,
 )
 from app.services.gemini_classifier import DocumentClassifier, GeminiClassifier
 from app.services.ingestion import IngestionError, ingest_uploads
 from app.services.pipeline import run_batch_pipeline
 from app.services.storage import BatchStore
+from app.services.zip_exporter import build_organized_zip
 
 router = APIRouter(prefix="/api")
 
@@ -49,10 +59,8 @@ def get_classifier(request: Request) -> DocumentClassifier:
 
 
 def normalize_phone(raw: Optional[str]) -> Optional[str]:
-    if raw is None:
-        return None
-    digits = re.sub(r"\D+", "", raw)
-    if not digits:
+    digits = sanitize_phone(raw)
+    if digits is None:
         return None
     if not (10 <= len(digits) <= 15):
         raise HTTPException(
@@ -151,3 +159,169 @@ async def get_batch(
     if batch is None:
         raise HTTPException(status_code=404, detail="Lote não encontrado ou expirado.")
     return batch.to_response()
+
+
+@router.patch("/batches/{batch_id}/documents/{doc_id}", response_model=BatchResponse)
+async def update_documento(
+    batch_id: str,
+    doc_id: str,
+    payload: UpdateDocumentoRequest,
+    store: BatchStore = Depends(get_batch_store),
+) -> BatchResponse:
+    if (
+        payload.nome_sugerido is None
+        and payload.categoria is None
+        and payload.cliente_identificado is None
+        and payload.competencia is None
+    ):
+        raise HTTPException(status_code=422, detail="Informe ao menos um campo para edição.")
+
+    batch = await store.get_batch(batch_id)
+    if batch is None:
+        raise HTTPException(status_code=404, detail="Lote não encontrado ou expirado.")
+    if batch.status == BatchStatus.PROCESSING:
+        raise HTTPException(status_code=409, detail="Aguarde o término do processamento para editar.")
+
+    target = next((d for d in batch.documentos if d.doc_id == doc_id), None)
+    if target is None:
+        raise HTTPException(status_code=404, detail="Documento não encontrado no lote.")
+    if target.status not in VALID_STATUSES:
+        raise HTTPException(
+            status_code=409,
+            detail="Somente documentos classificados podem ser editados.",
+        )
+
+    cleaned_name: Optional[str] = None
+    if payload.nome_sugerido is not None:
+        cleaned_name = sanitize_filename_preserving_ext(payload.nome_sugerido, target.extension)
+        if cleaned_name is None:
+            raise HTTPException(
+                status_code=422,
+                detail="Nome sugerido inválido. Mantenha a extensão original e não use separadores de caminho.",
+            )
+
+    cleaned_client: Optional[str] = None
+    if payload.cliente_identificado is not None:
+        cleaned_client = sanitize_client_name(payload.cliente_identificado)
+        if cleaned_client is None:
+            raise HTTPException(
+                status_code=422,
+                detail="Nome do cliente inválido.",
+            )
+
+    cleaned_comp: Optional[str] = None
+    if payload.competencia is not None:
+        candidate = payload.competencia.strip()
+        if not COMPETENCIA_RE.match(candidate):
+            raise HTTPException(
+                status_code=422,
+                detail="Competência inválida. Use o formato YYYY-MM.",
+            )
+        cleaned_comp = candidate
+
+    def apply_edit(rec: BatchRecord) -> BatchRecord:
+        for item in rec.documentos:
+            if item.doc_id == doc_id:
+                if cleaned_name is not None:
+                    item.nome_sugerido = cleaned_name
+                if payload.categoria is not None:
+                    item.categoria = payload.categoria
+                if cleaned_client is not None:
+                    item.cliente_identificado = cleaned_client
+                if cleaned_comp is not None:
+                    item.competencia = cleaned_comp
+                break
+        return recompute_batch(rec)
+
+    updated = await store.update_batch(batch_id, apply_edit)
+    if updated is None:
+        raise HTTPException(status_code=404, detail="Lote não encontrado ou expirado.")
+    return updated.to_response()
+
+
+@router.post("/batches/{batch_id}/documents/{doc_id}/retry", response_model=BatchResponse, status_code=202)
+async def retry_documento(
+    batch_id: str,
+    doc_id: str,
+    background_tasks: BackgroundTasks,
+    settings: Settings = Depends(get_app_settings),
+    store: BatchStore = Depends(get_batch_store),
+    classifier: DocumentClassifier = Depends(get_classifier),
+) -> BatchResponse:
+    batch = await store.get_batch(batch_id)
+    if batch is None:
+        raise HTTPException(status_code=404, detail="Lote não encontrado ou expirado.")
+    if batch.status == BatchStatus.PROCESSING:
+        raise HTTPException(status_code=409, detail="O lote já está em processamento.")
+
+    target = next((d for d in batch.documentos if d.doc_id == doc_id), None)
+    if target is None:
+        raise HTTPException(status_code=404, detail="Documento não encontrado no lote.")
+    if target.status != DocumentStatus.ERROR or not target.retryable:
+        raise HTTPException(
+            status_code=409,
+            detail="Este documento não é elegível para reprocessamento.",
+        )
+
+    def mark_for_retry(rec: BatchRecord) -> BatchRecord:
+        for item in rec.documentos:
+            if item.doc_id == doc_id:
+                item.status = DocumentStatus.PENDING
+                item.erro_motivo = None
+                break
+        return recompute_batch(rec)
+
+    updated = await store.update_batch(batch_id, mark_for_retry)
+    if updated is None:
+        raise HTTPException(status_code=404, detail="Lote não encontrado ou expirado.")
+
+    background_tasks.add_task(
+        run_batch_pipeline,
+        batch_id=batch_id,
+        store=store,
+        settings=settings,
+        classifier=classifier,
+        only_doc_id=doc_id,
+    )
+    return updated.to_response()
+
+
+@router.get("/batches/{batch_id}/download")
+async def download_batch_zip(
+    batch_id: str,
+    store: BatchStore = Depends(get_batch_store),
+) -> StreamingResponse:
+    batch = await store.get_batch(batch_id)
+    if batch is None:
+        raise HTTPException(status_code=404, detail="Lote não encontrado ou expirado.")
+    if batch.status == BatchStatus.PROCESSING:
+        raise HTTPException(
+            status_code=409,
+            detail="Aguarde o término do processamento para baixar o .zip.",
+        )
+
+    valid_count = sum(1 for d in batch.documentos if d.status in VALID_STATUSES)
+    if valid_count == 0:
+        raise HTTPException(
+            status_code=409,
+            detail="Nenhum documento válido disponível para exportação.",
+        )
+
+    zip_bytes = build_organized_zip(batch)
+    filename = f"documentos_organizados_{batch.competencia_referencia}.zip"
+    return StreamingResponse(
+        iter([zip_bytes]),
+        media_type="application/zip",
+        headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+    )
+
+
+@router.delete("/batches/{batch_id}", status_code=204)
+async def delete_batch(
+    batch_id: str,
+    store: BatchStore = Depends(get_batch_store),
+) -> Response:
+    deleted = await store.delete_batch(batch_id)
+    if not deleted:
+        raise HTTPException(status_code=404, detail="Lote não encontrado ou expirado.")
+    return Response(status_code=204)

@@ -14,7 +14,7 @@
   Where: `backend/app/services/ingestion.py`, `backend/app/domain/sanitizer.py`, `backend/tests/test_api_ingestion.py`, `backend/tests/test_domain_sanitizer.py`, `frontend/src/components/UploadDropzone.tsx`
 - [x] **S3** Classificação multimodal, status de confiança, retries/falhas parciais, semáforo de concorrência e alertas determinísticos (duplicidade + competência divergente) - PROC-02, PROC-04..08
   Where: `backend/app/services/pdf_extractor.py`, `backend/app/services/gemini_classifier.py`, `backend/app/services/pipeline.py`, `backend/app/domain/rules.py`, `backend/tests/test_domain_rules.py`, `backend/tests/test_api_pipeline_and_audit.py`
-- [ ] **S4** Motor de regras completo (agrupamento por cliente, checklist, métricas), auditoria *Human-in-the-Loop* (`PATCH` com guards `409`/`422`, retry individual) e exportação `.zip` sanitizada - CHK-02..04, AUD-01..04, EXP-01..03
+- [x] **S4** Motor de regras completo (agrupamento por cliente, checklist, métricas), auditoria *Human-in-the-Loop* (`PATCH` + retry individual) e exportação `.zip` sanitizada - CHK-02..04, AUD-01..04, EXP-01..03
   Where: `backend/app/domain/rules.py`, `backend/app/domain/sanitizer.py`, `backend/app/services/zip_exporter.py`, `backend/app/api/routes.py`, `backend/tests/test_api_export_and_lifecycle.py`, `frontend/src/components/MetricsBar.tsx`, `frontend/src/components/AuditTable.tsx`, `frontend/src/__tests__/audit.test.tsx`
 - [ ] **S5** Cobrança formatada via WhatsApp (gerador back-end por cliente, card estilo WhatsApp, seletor de cliente, cópia com fallback e link `wa.me`) - WA-01..03
   Where: `backend/app/domain/whatsapp.py`, `backend/tests/test_domain_whatsapp.py`, `frontend/src/components/WhatsAppCard.tsx`, `frontend/src/__tests__/whatsapp.test.tsx`
