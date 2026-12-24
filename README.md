@@ -1,0 +1,161 @@
+# Organizador de Documentos e Cobrança
+
+Aplicação web full-stack desenvolvida para automatizar a triagem, classificação e renomeação de documentos fiscais e financeiros em lote utilizando Inteligência Artificial, além de identificar pendências por cliente com base em checklists configuráveis e gerar mensagens prontas para cobrança via WhatsApp.
+
+## Demonstração
+
+### Tela Principal — Upload e Configuração (Desktop)
+
+Área de envio em lote (arquivos soltos, pastas inteiras ou `.zip`), seleção de perfil de checklist, competência e telefone com máscara:
+
+![Tela Principal Desktop](https://github.com)
+
+### Tela Principal — Responsividade (Mobile)
+
+Interface adaptada para dispositivos móveis mantendo todas as opções de envio e configuração:
+
+![Tela Principal Mobile](https://github.com)
+
+### Dashboard de Auditoria e Cobrança (Desktop)
+
+Painel com métricas de produtividade, tabela de auditoria _Human-in-the-Loop_ (nível de confiança, justificativa da IA e edição rápida), alertas de duplicidade/competência, download do `.zip` organizado e cobrança gerada para WhatsApp:
+
+![Dashboard Desktop](https://github.com)
+
+### Dashboard de Auditoria e Cobrança (Mobile)
+
+Visualização responsiva do painel de revisão e disparo rápido via WhatsApp no celular:
+
+![Dashboard Mobile](https://github.com)
+
+## Como executar
+
+**Pré-requisitos:**
+
+É necessário ter **Python 3.11+** e **Node.js 18+** instalados, além de uma chave gratuita da API do Google Gemini gerada no [Google AI Studio](https://google.com).
+
+**Passo a passo**
+
+1. Clone o repositório e entre na pasta do projeto:
+
+```bash
+git clone https://github.com
+cd Organizador-Documentos-Cobranca
+```
+
+2. Configure e inicie o Back-end (FastAPI):
+
+```bash
+cd backend
+python -m venv .venv
+
+# Windows (PowerShell):
+.venv\Scripts\Activate.ps1
+# Linux/macOS:
+# source .venv/bin/activate
+
+pip install -r requirements.txt
+copy .env.example .env
+```
+
+Abra o arquivo `backend/.env` e adicione a sua chave da API:
+
+```env
+GEMINI_API_KEY=sua_chave_aqui
+GEMINI_MODEL=gemini-3.5-flash-lite
+CORS_ORIGINS=http://localhost:5173
+```
+
+Inicie o servidor da API:
+
+```bash
+uvicorn app.main:app --reload
+```
+
+3. Em outro terminal, configure e inicie o Front-end (React + Vite):
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+4. Acesse no navegador `http://localhost:5173`, selecione um checklist (ex.: _Simples Nacional_) e envie PDFs, imagens de comprovantes ou um arquivo `.zip` para testar.
+
+### Tecnologias utilizadas
+
+![React](https://jsdelivr.net)
+![TypeScript](https://jsdelivr.net)
+![TailwindCSS](https://jsdelivr.net)
+![Python](https://jsdelivr.net)
+![FastAPI](https://jsdelivr.net)
+
+- **Front-end:** React, TypeScript, Vite, Tailwind CSS, Lucide Icons, Vitest
+- **Back-end:** Python, FastAPI, Pydantic v2, PyMuPDF (`fitz`), Google GenAI SDK, Pytest
+
+## Estrutura do projeto
+
+```text
+.
+├── backend/
+│   ├── app/
+│   │   ├── domain/          # Regras de negócio, checklists, alertas e template WhatsApp
+│   │   ├── services/        # Extração PDF, descompactação segura de .zip e cliente Gemini
+│   │   ├── config.py        # Configurações e variáveis de ambiente
+│   │   ├── main.py          # Endpoints FastAPI e processamento assíncrono em lote
+│   │   └── schemas.py       # Contratos Pydantic e Structured Outputs
+│   ├── tests/               # Testes automatizados com Pytest
+│   ├── .env.example
+│   └── requirements.txt
+├── frontend/
+│   ├── public/              # Favicon SVG e metadados Open Graph
+│   ├── src/
+│   │   ├── components/      # UploadZone, ConfigPanel, AuditTable, WhatsAppCard, Navbar, Footer
+│   │   ├── services/        # Cliente HTTP e polling do lote
+│   │   ├── types/           # Tipagens TypeScript espelhando os schemas da API
+│   │   └── __tests__/       # Testes de interface com Vitest
+│   └── package.json
+├── docs/                    # Capturas de tela usadas neste README
+│   ├── organizadoCelular.png
+│   ├── organizadoPC.png
+│   ├── principalCelular.png
+│   └── principalPC.png
+├── .specs/                  # Especificação técnica, arquitetura e plano de tarefas
+├── .gitignore
+└── README.md
+```
+
+## Decisões técnicas
+
+**Separação entre semântica de IA e regras determinísticas:** A IA é responsável apenas por extrair e classificar os metadados do documento (`cliente`, `categoria`, `competência`, `confiança` e `justificativa`) via _Structured Outputs_ (JSON Schema). Regras como detecção de duplicidade por hash SHA-256, divergência de competência, cruzamento com checklist e montagem da mensagem do WhatsApp rodam de forma determinística no back-end, garantindo que qualquer edição manual feita pelo usuário na tabela recalcule tudo instantaneamente.
+
+**Roteamento multimodal (Texto vs. Visão):** O back-end verifica se o PDF possui camada de texto legível usando PyMuPDF. Quando há texto suficiente, envia apenas o conteúdo textual (reduzindo latência e custo); quando o arquivo é uma imagem (`.png`/`.jpg`) ou PDF escaneado sem texto, envia o arquivo diretamente para a capacidade multimodal do Gemini.
+
+**Resiliência e fallback de modelos:** Para evitar falhas por limite de taxa (`429`) ou instabilidade de modelo, o processamento em lote limita a concorrência simultânea (`asyncio.Semaphore`), aplica _retries_ com _exponential backoff_ e alterna automaticamente para modelos de fallback configurados caso o modelo principal esteja indisponível.
+
+**Segurança na ingestão de arquivos `.zip`:** A descompactação valida cada entrada antes de gravar em disco temporário isolado, bloqueando tentativas de _Path Traversal_ (_Zip-Slip_), links simbólicos, arquivos de metadados do sistema (`__MACOSX`, `.DS_Store`) e limites excessivos de tamanho descompactado (_Zip Bomb_).
+
+**Processamento assíncrono com polling:** O envio do lote retorna `202 Accepted` imediatamente enquanto a fila roda em segundo plano, permitindo que o front-end acompanhe o progresso em tempo real sem bloquear a requisição HTTP.
+
+## Limitações conhecidas
+
+- O armazenamento dos lotes processados é mantido em memória e diretório temporário com expiração automática (TTL), sendo reiniciado caso o servidor back-end seja encerrado.
+- Em chaves gratuitas (_Free Tier_) da API do Gemini, lotes muito grandes enviados em sequência rápida podem atingir o limite de requisições por minuto da cota gratuita.
+- A identificação automática do nome do cliente depende da presença da razão social ou nome no corpo do documento; quando ausente, o sistema agrupa como _Cliente Não Identificado_ para ajuste manual na tabela.
+
+## O que eu faria diferente com mais uma semana
+
+Com mais tempo, eu priorizaria:
+
+1. Persistir o histórico de lotes e configurações de clientes em banco de dados (PostgreSQL/SQLite) com autenticação por escritório;
+2. Adicionar integração direta com armazenamento em nuvem (Google Drive ou SharePoint) para importar pastas sem precisar baixar e compactar manualmente;
+3. Implementar envio via _Server-Sent Events_ (SSE) ou WebSockets no lugar de _polling_ para atualizar o progresso de cada arquivo em tempo real.
+
+# Autor: Murillo Antonio Bento
+
+[![LinkedIn](https://shields.io)](https://linkedin.com)
+[![GitHub](https://shields.io)](https://github.com)
+
+![Footer](https://vercel.app)
+
+<img width=100% src="https://capsule-render.vercel.app/api?type=waving&color=8F0D87&height=120&section=footer"/>
