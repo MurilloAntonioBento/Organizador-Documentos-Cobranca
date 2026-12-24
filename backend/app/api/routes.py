@@ -18,7 +18,7 @@ from app.schemas import (
     ProgressoBatchResponse,
 )
 from app.services.gemini_classifier import DocumentClassifier, GeminiClassifier
-from app.services.ingestion import IngestionError, ingest_uploads_basic
+from app.services.ingestion import IngestionError, ingest_uploads
 from app.services.pipeline import run_batch_pipeline
 from app.services.storage import BatchStore
 
@@ -74,6 +74,7 @@ async def presets() -> list[PresetChecklist]:
 
 @router.post("/batches", response_model=BatchResponse, status_code=202)
 async def create_batch(
+    request: Request,
     background_tasks: BackgroundTasks,
     files: list[UploadFile] = File(...),
     preset_id: str = Form(...),
@@ -89,6 +90,13 @@ async def create_batch(
             detail="Chave GEMINI_API_KEY não configurada no servidor.",
         )
 
+    content_length = request.headers.get("content-length")
+    if content_length and content_length.isdigit() and int(content_length) > settings.max_request_bytes:
+        raise HTTPException(
+            status_code=413,
+            detail="Envio excede o limite total de 120 MB brutos.",
+        )
+
     if get_preset(preset_id) is None:
         raise HTTPException(status_code=422, detail="Preset de checklist inválido.")
 
@@ -101,7 +109,7 @@ async def create_batch(
     normalized_phone = normalize_phone(telefone_whatsapp)
 
     try:
-        result = await ingest_uploads_basic(files=files, base_dir=store.base_dir, settings=settings)
+        result = await ingest_uploads(files=files, base_dir=store.base_dir, settings=settings)
     except IngestionError as exc:
         raise HTTPException(status_code=exc.status_code, detail=exc.message)
 

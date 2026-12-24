@@ -10,7 +10,7 @@
 
 - [x] **S1** Caminho vertical mínimo (health, presets, upload de PDF digital, classificação texto com schema estrito, proteção básica de segredos e navegação Tela 1 -> Tela 2) - ING-01, PROC-01, PROC-03, CHK-01, SEC-01
   Where: `backend/pyproject.toml`, `backend/app/main.py`, `backend/app/config.py`, `backend/app/schemas.py`, `backend/app/domain/presets.py`, `backend/app/services/storage.py`, `backend/app/services/pdf_extractor.py`, `backend/app/services/gemini_classifier.py`, `backend/app/services/pipeline.py`, `backend/app/api/routes.py`, `backend/tests/test_security_and_health.py`, `backend/tests/test_api_ingestion.py`, `frontend/` (scaffold Vite + React + Tailwind + `api/client.ts` + `App.tsx`)
-- [ ] **S2** Ingestão em lote segura (pastas `webkitRelativePath`, `.zip`, rejeição seletiva MIME/extensão, guard *Zip-Slip*/symlinks/Windows path, limites *Zip Bomb* e erros `400`/`413`) - ING-02..06
+- [x] **S2** Ingestão em lote segura (pastas `webkitRelativePath`, `.zip`, rejeição seletiva MIME/extensão, guard *Zip-Slip*/symlinks/Windows path, limites *Zip Bomb* e erros `400`/`413`) - ING-02..06
   Where: `backend/app/services/ingestion.py`, `backend/app/domain/sanitizer.py`, `backend/tests/test_api_ingestion.py`, `backend/tests/test_domain_sanitizer.py`, `frontend/src/components/UploadDropzone.tsx`
 - [ ] **S3** Classificação multimodal, status de confiança, retries/falhas parciais, semáforo de concorrência e alertas determinísticos (duplicidade + competência divergente) - PROC-02, PROC-04..08
   Where: `backend/app/services/pdf_extractor.py`, `backend/app/services/gemini_classifier.py`, `backend/app/services/pipeline.py`, `backend/app/domain/rules.py`, `backend/tests/test_domain_rules.py`, `backend/tests/test_api_pipeline_and_audit.py`
