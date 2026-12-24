@@ -1,7 +1,23 @@
 import { useEffect, useState } from "react";
-import { FileCheck2, Loader2, Upload } from "lucide-react";
-import { createBatch, fetchBatch, fetchPresets } from "./api/client";
-import type { BatchResponse, PresetChecklist } from "./types/batch";
+import { AlertCircle, FileCheck2, Loader2, RefreshCw } from "lucide-react";
+import {
+  createBatch,
+  fetchBatch,
+  fetchPresets,
+  getDownloadUrl,
+  retryDocumento,
+  updateDocumento,
+} from "./api/client";
+import { AuditTable } from "./components/AuditTable";
+import { ConfigPanel } from "./components/ConfigPanel";
+import { MetricsBar } from "./components/MetricsBar";
+import { UploadDropzone } from "./components/UploadDropzone";
+import { WhatsAppCard } from "./components/WhatsAppCard";
+import type {
+  BatchResponse,
+  PresetChecklist,
+  UpdateDocumentoPayload,
+} from "./types/batch";
 
 function defaultCompetencia(): string {
   const now = new Date();
@@ -14,6 +30,7 @@ export function App() {
   const [presets, setPresets] = useState<PresetChecklist[]>([]);
   const [presetId, setPresetId] = useState("simples_nacional");
   const [competencia, setCompetencia] = useState(defaultCompetencia);
+  const [telefone, setTelefone] = useState("");
   const [files, setFiles] = useState<File[]>([]);
   const [batch, setBatch] = useState<BatchResponse | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -28,26 +45,38 @@ export function App() {
         }
       })
       .catch(() => {
-        // Fallback silencioso na tela inicial; erro aparece ao processar.
+        // Mantém fallback visual dos presets; erro real é exibido ao submeter.
       });
   }, []);
 
   useEffect(() => {
     if (!batch || batch.status !== "processing") return;
+    let active = true;
     const timer = window.setInterval(async () => {
       try {
         const updated = await fetchBatch(batch.batch_id);
-        setBatch(updated);
-      } catch {
-        // Mantém estado atual até próxima tentativa.
+        if (active) setBatch(updated);
+      } catch (err) {
+        if (active) {
+          setError(
+            err instanceof Error
+              ? err.message
+              : "Falha ao atualizar status do lote."
+          );
+        }
       }
     }, 1500);
-    return () => window.clearInterval(timer);
-  }, [batch]);
+    return () => {
+      active = false;
+      window.clearInterval(timer);
+    };
+  }, [batch?.batch_id, batch?.status]);
+
+  const isProcessing = submitting || batch?.status === "processing";
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (files.length === 0 || submitting) return;
+    if (files.length === 0 || isProcessing) return;
     setError(null);
     setSubmitting(true);
     try {
@@ -55,6 +84,7 @@ export function App() {
         files,
         presetId,
         competenciaReferencia: competencia,
+        telefoneWhatsApp: telefone,
       });
       setBatch(created);
     } catch (err) {
@@ -64,23 +94,52 @@ export function App() {
     }
   }
 
+  async function handleSaveEdit(docId: string, payload: UpdateDocumentoPayload) {
+    if (!batch) return;
+    setError(null);
+    const updated = await updateDocumento(batch.batch_id, docId, payload);
+    setBatch(updated);
+  }
+
+  async function handleRetryDoc(docId: string) {
+    if (!batch) return;
+    setError(null);
+    try {
+      const updated = await retryDocumento(batch.batch_id, docId);
+      setBatch(updated);
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Não foi possível reprocessar o documento."
+      );
+    }
+  }
+
+  const showDashboard = batch !== null && batch.status !== "processing";
+  const hasValidDocs =
+    batch?.documentos.some(
+      (d) => d.status === "classified" || d.status === "needs_review"
+    ) ?? false;
+
   return (
     <div className="min-h-screen bg-slate-50">
-      <header className="border-b border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 sm:px-6">
+      <header className="sticky top-0 z-10 border-b border-slate-200 bg-white/95 backdrop-blur">
+        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3.5 sm:px-6">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-indigo-600 text-white">
+            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-indigo-600 text-white shadow-sm">
               <FileCheck2 className="h-5 w-5" />
             </div>
             <div>
-              <h1 className="text-base font-semibold text-slate-900">
+              <h1 className="text-base font-semibold leading-tight text-slate-900">
                 DocFlow Cobrança
               </h1>
-              <p className="text-xs text-slate-500">
-                Organizador Inteligente de Documentos
+              <p className="text-[11px] text-slate-500">
+                Organizador Inteligente de Documentos e Pendências
               </p>
             </div>
           </div>
+
           {batch && (
             <button
               type="button"
@@ -89,7 +148,7 @@ export function App() {
                 setFiles([]);
                 setError(null);
               }}
-              className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
+              className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
             >
               Novo Lote
             </button>
@@ -98,73 +157,90 @@ export function App() {
       </header>
 
       <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
-        {!batch ? (
-          <form onSubmit={handleSubmit} className="mx-auto max-w-2xl space-y-6">
-            <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-              <label className="block cursor-pointer rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 p-10 text-center transition hover:border-indigo-400 hover:bg-indigo-50/30">
-                <Upload className="mx-auto h-8 w-8 text-indigo-600" />
-                <p className="mt-3 text-sm font-medium text-slate-800">
-                  Selecione PDFs, imagens ou arquivo .zip
-                </p>
-                <input
-                  type="file"
-                  multiple
-                  accept=".pdf,.png,.jpg,.jpeg,.zip"
-                  className="hidden"
-                  onChange={(e) => setFiles(Array.from(e.target.files ?? []))}
-                />
-              </label>
-              {files.length > 0 && (
-                <p className="mt-3 text-xs text-slate-600">
-                  {files.length} arquivo(s) selecionado(s)
-                </p>
-              )}
+        {!showDashboard ? (
+          <form onSubmit={handleSubmit} className="mx-auto max-w-3xl space-y-6">
+            <div className="text-center">
+              <h2 className="text-2xl font-bold tracking-tight text-slate-900">
+                Organize documentos de clientes em segundos
+              </h2>
+              <p className="mt-1.5 text-sm text-slate-600">
+                Envie PDFs, fotos de comprovantes, pastas ou arquivos .zip. A IA
+                classifica, identifica pendências e prepara a cobrança via WhatsApp.
+              </p>
+            </div>
 
-              <div className="mt-6 grid gap-4 sm:grid-cols-2">
-                <div>
-                  <label className="mb-1 block text-xs font-medium text-slate-700">
-                    Checklist Esperado
-                  </label>
-                  <select
-                    value={presetId}
-                    onChange={(e) => setPresetId(e.target.value)}
-                    className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
-                  >
-                    {presets.map((p) => (
-                      <option key={p.preset_id} value={p.preset_id}>
-                        {p.nome}
-                      </option>
-                    ))}
-                    {presets.length === 0 && (
-                      <option value="simples_nacional">Simples Nacional</option>
-                    )}
-                  </select>
-                </div>
-                <div>
-                  <label className="mb-1 block text-xs font-medium text-slate-700">
-                    Competência de Referência
-                  </label>
-                  <input
-                    type="month"
-                    value={competencia}
-                    onChange={(e) => setCompetencia(e.target.value)}
-                    className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
-                  />
-                </div>
-              </div>
+            <div className="space-y-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+              <UploadDropzone
+                files={files}
+                onFilesChange={setFiles}
+                disabled={isProcessing}
+              />
+
+              <ConfigPanel
+                presets={presets}
+                presetId={presetId}
+                onPresetChange={setPresetId}
+                competencia={competencia}
+                onCompetenciaChange={setCompetencia}
+                telefone={telefone}
+                onTelefoneChange={setTelefone}
+                disabled={isProcessing}
+              />
 
               {error && (
-                <div className="mt-4 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
-                  {error}
+                <div
+                  role="alert"
+                  className="flex items-start justify-between gap-3 rounded-lg border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs text-red-700"
+                >
+                  <div className="flex items-start gap-2">
+                    <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+                    <span>{error}</span>
+                  </div>
+                  <button
+                    type="submit"
+                    className="inline-flex shrink-0 items-center gap-1 font-semibold underline hover:text-red-900"
+                  >
+                    <RefreshCw className="h-3 w-3" />
+                    Tentar novamente
+                  </button>
+                </div>
+              )}
+
+              {batch?.status === "processing" && (
+                <div className="rounded-lg border border-indigo-100 bg-indigo-50 px-4 py-3">
+                  <div className="flex items-center justify-between text-xs font-medium text-indigo-800">
+                    <span className="inline-flex items-center gap-2">
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                      Analisando documentos com IA...
+                    </span>
+                    <span>
+                      {batch.progresso.concluidos} / {batch.progresso.total}
+                    </span>
+                  </div>
+                  <div className="mt-2 h-2 overflow-hidden rounded-full bg-indigo-100">
+                    <div
+                      className="h-full bg-indigo-600 transition-all"
+                      style={{
+                        width: `${
+                          batch.progresso.total > 0
+                            ? Math.round(
+                                (batch.progresso.concluidos / batch.progresso.total) *
+                                  100
+                              )
+                            : 10
+                        }%`,
+                      }}
+                    />
+                  </div>
                 </div>
               )}
 
               <button
                 type="submit"
-                disabled={files.length === 0 || submitting}
-                className="mt-6 flex w-full items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:bg-slate-300"
+                disabled={files.length === 0 || isProcessing}
+                className="flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:bg-slate-300"
               >
-                {submitting ? (
+                {isProcessing ? (
                   <>
                     <Loader2 className="h-4 w-4 animate-spin" />
                     Processando Documentos...
@@ -177,30 +253,35 @@ export function App() {
           </form>
         ) : (
           <div className="space-y-6">
-            <div className="grid gap-4 sm:grid-cols-3">
-              <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-                <p className="text-xs font-medium text-slate-500">
-                  Total de Arquivos Processados
-                </p>
-                <p className="mt-2 text-2xl font-bold text-slate-900">
-                  {batch.metricas.total_arquivos_processados}
-                </p>
+            {error && (
+              <div
+                role="alert"
+                className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-2.5 text-xs text-red-700"
+              >
+                <AlertCircle className="h-4 w-4 shrink-0" />
+                <span>{error}</span>
               </div>
-              <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-                <p className="text-xs font-medium text-slate-500">
-                  Pendências Encontradas
-                </p>
-                <p className="mt-2 text-2xl font-bold text-amber-600">
-                  {batch.metricas.pendencias_encontradas}
-                </p>
+            )}
+
+            <MetricsBar metricas={batch.metricas} />
+
+            <div className="grid items-start gap-6 lg:grid-cols-12">
+              <div className="min-w-0 lg:col-span-8">
+                <AuditTable
+                  documentos={batch.documentos}
+                  downloadUrl={getDownloadUrl(batch.batch_id)}
+                  canDownload={hasValidDocs}
+                  onSaveEdit={handleSaveEdit}
+                  onRetryDoc={handleRetryDoc}
+                />
               </div>
-              <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-                <p className="text-xs font-medium text-slate-500">
-                  Tempo Manual Economizado
-                </p>
-                <p className="mt-2 text-2xl font-bold text-emerald-600">
-                  ~{batch.metricas.tempo_economizado_minutos} min
-                </p>
+
+              <div className="lg:col-span-4">
+                <WhatsAppCard
+                  mensagens={batch.mensagens_whatsapp}
+                  checklists={batch.checklists}
+                  telefoneWhatsApp={batch.telefone_whatsapp}
+                />
               </div>
             </div>
           </div>

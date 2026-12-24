@@ -126,3 +126,43 @@ def test_AUD_04_EXP_03_retry_and_empty_zip_guard(tmp_path: Path) -> None:
         after = client.get(f"/api/batches/{batch_id}").json()
         assert after["status"] == "completed"
         assert after["documentos"][0]["status"] == "classified"
+
+
+def test_LIFE_01_delete_and_orphan_ttl_purge_remove_temp_dirs(tmp_path: Path) -> None:
+    import os
+    import time
+    import asyncio
+
+    settings = make_settings(tmp_path)
+    settings.batch_ttl_seconds = 60
+    app = create_app(settings=settings, classifier=MultiStepClassifier())
+    pdf = make_digital_pdf_bytes("Documento para testar ciclo de vida TTL e DELETE Padaria Sol.")
+
+    # Cria diretório órfão antigo simulando crash anterior.
+    orphan_dir = settings.temp_storage_dir / "orphan-batch-123"
+    orphan_dir.mkdir(parents=True, exist_ok=True)
+    (orphan_dir / "stale.pdf").write_bytes(pdf)
+    old_ts = time.time() - 3600
+    os.utime(orphan_dir, (old_ts, old_ts))
+
+    with TestClient(app) as client:
+        # Startup lifespan deve ter removido o diretório órfão.
+        assert not orphan_dir.exists()
+
+        resp = client.post(
+            "/api/batches",
+            files=[("files", ("life.pdf", pdf, "application/pdf"))],
+            data={"preset_id": "simples_nacional", "competencia_referencia": "2026-12"},
+        )
+        batch_id = resp.json()["batch_id"]
+        batch_dir = settings.temp_storage_dir / batch_id
+        assert batch_dir.exists()
+
+        del_resp = client.delete(f"/api/batches/{batch_id}")
+        assert del_resp.status_code == 204
+        assert not batch_dir.exists()
+        assert client.get(f"/api/batches/{batch_id}").status_code == 404
+        assert client.delete(f"/api/batches/{batch_id}").status_code == 404
+
+    # Verifica purge direto em store.
+    assert asyncio.run(app.state.store.purge_expired()) == 0

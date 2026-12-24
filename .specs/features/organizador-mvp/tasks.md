@@ -18,7 +18,7 @@
   Where: `backend/app/domain/rules.py`, `backend/app/domain/sanitizer.py`, `backend/app/services/zip_exporter.py`, `backend/app/api/routes.py`, `backend/tests/test_api_export_and_lifecycle.py`, `frontend/src/components/MetricsBar.tsx`, `frontend/src/components/AuditTable.tsx`, `frontend/src/__tests__/audit.test.tsx`
 - [x] **S5** Cobrança formatada via WhatsApp (gerador back-end por cliente, card estilo WhatsApp, seletor de cliente, cópia com fallback e link `wa.me`) - WA-01..03
   Where: `backend/app/domain/whatsapp.py`, `backend/tests/test_domain_whatsapp.py`, `frontend/src/components/WhatsAppCard.tsx`, `frontend/src/__tests__/whatsapp.test.tsx`
-- [ ] **S6** Fluxo SaaS em 2 telas (upload/configuração completo, loading/polling/retomada no retry, erros recuperáveis, responsividade, aviso LGPD) e ciclo de vida TTL/DELETE com limpeza de órfãos - UI-01..04, LIFE-01
+- [x] **S6** Fluxo SaaS em 2 telas (upload/configuração completo, loading/polling/retomada no retry, erros recuperáveis, responsividade, aviso LGPD) e ciclo de vida TTL/DELETE com limpeza de órfãos - UI-01..04, LIFE-01
   Where: `backend/app/services/storage.py`, `backend/app/main.py`, `backend/tests/test_api_export_and_lifecycle.py`, `frontend/src/components/ConfigPanel.tsx`, `frontend/src/App.tsx`, `frontend/src/__tests__/upload.test.tsx`
 
 ## Checks

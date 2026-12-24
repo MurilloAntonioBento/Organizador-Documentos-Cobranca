@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-import fitz
+import pymupdf
 from pydantic import SecretStr
 
 from app.config import Settings
@@ -20,7 +20,7 @@ def make_settings(tmp_path: Path, api_key: str = "test-gemini-key") -> Settings:
 
 
 def make_digital_pdf_bytes(text: str) -> bytes:
-    doc = fitz.open()
+    doc = pymupdf.open()
     page = doc.new_page()
     page.insert_text((72, 72), text)
     data = doc.tobytes()
