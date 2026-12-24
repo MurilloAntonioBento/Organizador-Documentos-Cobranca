@@ -5,7 +5,7 @@ import re
 from dataclasses import dataclass
 from pathlib import Path
 
-import fitz  # PyMuPDF
+import pymupdf
 
 
 class PDFReadError(Exception):
@@ -38,7 +38,7 @@ def extract_pdf_content(
     max_chars: int = 25000,
 ) -> PDFExtractionResult:
     try:
-        doc = fitz.open(str(pdf_path))
+        doc = pymupdf.open(str(pdf_path))
     except Exception as exc:
         raise PDFReadError(
             "PDF corrompido ou ilegível; envie uma cópia válida.",

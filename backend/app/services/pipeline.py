@@ -8,7 +8,7 @@ from pathlib import Path
 from typing import Callable
 
 from app.config import Settings
-from app.domain.presets import get_preset
+from app.domain.rules import recompute_batch
 from app.schemas import (
     BatchRecord,
     BatchStatus,
@@ -211,7 +211,7 @@ async def run_batch_pipeline(
     store: BatchStore,
     settings: Settings,
     classifier: DocumentClassifier,
-    recompute_fn: Callable[[BatchRecord], BatchRecord] = basic_recompute_batch,
+    recompute_fn: Callable[[BatchRecord], BatchRecord] = recompute_batch,
     only_doc_id: str | None = None,
 ) -> None:
     batch = await store.get_batch(batch_id)
