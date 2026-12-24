@@ -14,7 +14,8 @@ class Settings(BaseSettings):
     )
 
     gemini_api_key: SecretStr = SecretStr("")
-    gemini_model: str = "gemini-3.5-flash-lite"
+    gemini_model: str = "gemini-2.5-flash"
+    gemini_fallback_models: list[str] = ["gemini-2.5-flash-lite", "gemini-2.0-flash"]
     cors_origins: str = "http://localhost:5173"
     temp_storage_dir: Path = Path(tempfile.gettempdir()) / "organizador_batches"
     batch_ttl_seconds: int = 86400

@@ -53,6 +53,7 @@ def get_classifier(request: Request) -> DocumentClassifier:
     return GeminiClassifier(
         api_key=settings.gemini_api_key.get_secret_value(),
         model=settings.gemini_model,
+        fallback_models=settings.gemini_fallback_models,
         timeout_seconds=settings.gemini_timeout_seconds,
         max_retries=settings.gemini_max_retries,
     )
