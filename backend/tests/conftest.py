@@ -1,0 +1,75 @@
+from __future__ import annotations
+
+from pathlib import Path
+
+import fitz
+from pydantic import SecretStr
+
+from app.config import Settings
+from app.schemas import CategoriaDocumento, DocumentoClassificado
+
+
+def make_settings(tmp_path: Path, api_key: str = "test-gemini-key") -> Settings:
+    return Settings(
+        gemini_api_key=SecretStr(api_key),
+        gemini_model="gemini-3.5-flash-lite",
+        cors_origins="http://localhost:5173",
+        temp_storage_dir=tmp_path / "batches",
+        batch_ttl_seconds=86400,
+    )
+
+
+def make_digital_pdf_bytes(text: str) -> bytes:
+    doc = fitz.open()
+    page = doc.new_page()
+    page.insert_text((72, 72), text)
+    data = doc.tobytes()
+    doc.close()
+    return data
+
+
+class FakeClassifier:
+    def __init__(self, result: DocumentoClassificado | None = None) -> None:
+        self.calls: list[dict] = []
+        self.result = result or DocumentoClassificado(
+            cliente_identificado="Padaria Sol LTDA",
+            categoria=CategoriaDocumento.NOTA_FISCAL,
+            competencia="2026-12",
+            nome_sugerido="2026-12_PadariaSolLTDA_NotaFiscal.pdf",
+            confianca=95,
+            justificativa="DANFE emitida para Padaria Sol LTDA em dezembro/2026.",
+        )
+
+    async def classify_text(
+        self,
+        filename: str,
+        text: str,
+        competencia_referencia: str,
+    ) -> DocumentoClassificado:
+        self.calls.append(
+            {
+                "mode": "text",
+                "filename": filename,
+                "text": text,
+                "competencia_referencia": competencia_referencia,
+            }
+        )
+        return self.result
+
+    async def classify_bytes(
+        self,
+        filename: str,
+        data: bytes,
+        mime_type: str,
+        competencia_referencia: str,
+    ) -> DocumentoClassificado:
+        self.calls.append(
+            {
+                "mode": "multimodal",
+                "filename": filename,
+                "size": len(data),
+                "mime_type": mime_type,
+                "competencia_referencia": competencia_referencia,
+            }
+        )
+        return self.result
