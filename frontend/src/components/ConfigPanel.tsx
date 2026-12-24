@@ -1,5 +1,19 @@
+import { useEffect, useState } from "react";
 import { ShieldAlert } from "lucide-react";
 import type { PresetChecklist } from "../types/batch";
+
+function formatTelefoneDigits(digits: string): string {
+  if (!digits) return "";
+  if (digits.length <= 2) return `(${digits}`;
+  if (digits.length <= 7) return `(${digits.slice(0, 2)}) ${digits.slice(2)}`;
+  return `(${digits.slice(0, 2)}) ${digits.slice(2, 7)}-${digits.slice(7)}`;
+}
+
+function extractLocalDigits(value: string): string {
+  const rawDigits = value.replace(/\D/g, "");
+  const hasDdi = value.trim().startsWith("+55") || rawDigits.startsWith("55");
+  return (hasDdi ? rawDigits.slice(2) : rawDigits).slice(0, 11);
+}
 
 interface ConfigPanelProps {
   presets: PresetChecklist[];
@@ -23,22 +37,16 @@ export function ConfigPanel({
   disabled = false,
 }: ConfigPanelProps) {
   const activePreset = presets.find((p) => p.preset_id === presetId);
-  const formatTelefone = (value: string) => {
-    const inputDigits = value.replace(/\D/g, "");
-    const digits = (inputDigits.startsWith("55") ? inputDigits.slice(2) : inputDigits).slice(0, 11);
-    if (!digits) return "+55 ";
-    const ddd = digits.slice(0, 2);
-    const numero = digits.slice(2);
-    const prefixo = numero.length > 8 ? 5 : 4;
-    let formatted = `+55 ${ddd ? `(${ddd}` : ""}`;
-    if (digits.length >= 3) formatted += ")";
-    if (numero) formatted += ` ${numero.slice(0, prefixo)}`;
-    if (digits.length >= 8 && numero.length > prefixo) formatted += `-${numero.slice(prefixo)}`;
-    return formatted;
-  };
+  const [localDigits, setLocalDigits] = useState(() => extractLocalDigits(telefone));
+
+  useEffect(() => {
+    setLocalDigits(extractLocalDigits(telefone));
+  }, [telefone]);
+
   const handleTelefoneChange = (value: string) => {
-    const formatted = formatTelefone(value);
-    onTelefoneChange(formatted === "+55 " ? "" : formatted);
+    const digits = value.replace(/\D/g, "").slice(0, 11);
+    setLocalDigits(digits);
+    onTelefoneChange(digits.length > 0 ? `55${digits}` : "");
   };
 
   return (
@@ -97,25 +105,35 @@ export function ConfigPanel({
           >
             WhatsApp (opcional)
           </label>
-          <input
-            id="telefone-input"
-            type="tel"
-            disabled={disabled}
-            value={telefone || "+55 "}
-            onChange={(e) => handleTelefoneChange(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key !== "Backspace") return;
-              const input = e.currentTarget;
-              const caret = input.selectionStart ?? input.value.length;
-              if (caret > 4 && /[()\- ]/.test(input.value[caret - 1] ?? "")) {
-                e.preventDefault();
-                const digits = input.value.replace(/\D/g, "").replace(/^55/, "").slice(0, -1);
-                handleTelefoneChange(digits);
-              }
-            }}
-            placeholder="+55 (11) 99999-8888"
-            className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-100 disabled:opacity-50"
-          />
+          <div className="flex overflow-hidden rounded-lg border border-slate-300 bg-white focus-within:border-indigo-500 focus-within:ring-2 focus-within:ring-indigo-100 disabled:opacity-50">
+            <span className="inline-flex shrink-0 select-none items-center gap-1.5 border-r border-slate-300 bg-slate-50 px-2.5 text-sm font-medium text-slate-700">
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 24 16"
+                className="h-3.5 w-5 shrink-0 rounded-[2px]"
+              >
+                <rect width="24" height="16" fill="#009C3B" />
+                <polygon points="12 2 22 8 12 14 2 8" fill="#FFDF00" />
+                <circle cx="12" cy="8" r="4" fill="#002776" />
+                <path
+                  d="M8.1 7.3c2.1-.8 5.5-.5 7.8.9"
+                  fill="none"
+                  stroke="#FFFFFF"
+                  strokeWidth="0.9"
+                />
+              </svg>
+              <span>+55</span>
+            </span>
+            <input
+              id="telefone-input"
+              type="tel"
+              disabled={disabled}
+              value={formatTelefoneDigits(localDigits)}
+              onChange={(e) => handleTelefoneChange(e.target.value)}
+              placeholder="(11) 99999-8888"
+              className="min-w-0 flex-1 px-3 py-2 text-sm text-slate-800 focus:outline-none disabled:opacity-50"
+            />
+          </div>
         </div>
       </div>
 

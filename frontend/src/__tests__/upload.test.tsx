@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -130,44 +131,95 @@ describe("App 2-screen flow", () => {
   });
 });
 
-it("formata o WhatsApp com DDI e limita a entrada a 13 dígitos", () => {
-  const onTelefoneChange = vi.fn((value: string) => {
-  });
+it("mostra o prefixo +55 com bandeira fora do input de WhatsApp", () => {
+  render(
+    <ConfigPanel presets={[]} presetId="" onPresetChange={vi.fn()} competencia="" onCompetenciaChange={vi.fn()} telefone="" onTelefoneChange={vi.fn()} />
+  );
+
+  const input = screen.getByLabelText("WhatsApp (opcional)") as HTMLInputElement;
+  expect(input).toHaveValue("");
+  expect(input).toHaveAttribute("placeholder", "(11) 99999-8888");
+
+  const prefixLabel = screen.getByText("+55");
+  const prefix = prefixLabel.parentElement;
+  expect(prefix).not.toBeNull();
+  expect(prefix).not.toBe(input);
+  expect(prefix).toHaveClass("select-none");
+  expect(prefix?.querySelector("svg")).not.toBeNull();
+  expect(prefix?.textContent).toBe("+55");
+});
+
+it("formata DDD e numero local e envia apenas DDI + digitos no callback", () => {
+  const onTelefoneChange = vi.fn();
   const { rerender } = render(
     <ConfigPanel presets={[]} presetId="" onPresetChange={vi.fn()} competencia="" onCompetenciaChange={vi.fn()} telefone="" onTelefoneChange={onTelefoneChange} />
   );
 
-  const input = screen.getByLabelText("WhatsApp (opcional)");
-  fireEvent.change(input, { target: { value: "551199999888877" } });
-  expect(onTelefoneChange).toHaveBeenLastCalledWith("+55 (11) 99999-8888");
-  rerender(
-    <ConfigPanel presets={[]} presetId="" onPresetChange={vi.fn()} competencia="" onCompetenciaChange={vi.fn()} telefone="+55 (11) 99999-8888" onTelefoneChange={onTelefoneChange} />
-  );
+  const input = screen.getByLabelText("WhatsApp (opcional)") as HTMLInputElement;
+
+  fireEvent.change(input, { target: { value: "47" } });
+  expect(input).toHaveValue("(47");
+  expect(onTelefoneChange).toHaveBeenLastCalledWith("5547");
+
+  fireEvent.change(input, { target: { value: "4799201" } });
+  expect(input).toHaveValue("(47) 99201");
+  expect(onTelefoneChange).toHaveBeenLastCalledWith("554799201");
+
+  fireEvent.change(input, { target: { value: "47992012" } });
+  expect(input).toHaveValue("(47) 99201-2");
+  expect(onTelefoneChange).toHaveBeenLastCalledWith("5547992012");
+
+  fireEvent.change(input, { target: { value: "47992012345" } });
+  expect(input).toHaveValue("(47) 99201-2345");
+  expect(onTelefoneChange).toHaveBeenLastCalledWith("5547992012345");
+
+  fireEvent.change(input, { target: { value: "479920123459999" } });
+  expect(input).toHaveValue("(47) 99201-2345");
+  expect(onTelefoneChange).toHaveBeenLastCalledWith("5547992012345");
+
   fireEvent.change(input, { target: { value: "" } });
+  expect(input).toHaveValue("");
   expect(onTelefoneChange).toHaveBeenLastCalledWith("");
+
+  rerender(
+    <ConfigPanel presets={[]} presetId="" onPresetChange={vi.fn()} competencia="" onCompetenciaChange={vi.fn()} telefone="5511999998888" onTelefoneChange={onTelefoneChange} />
+  );
+  expect(input).toHaveValue("(11) 99999-8888");
 });
 
+it("permite apagar com Backspace sem reinserir o prefixo 55 no input", async () => {
+  function ControlledConfigPanel() {
+    const [telefone, setTelefone] = useState("");
+    return (
+      <ConfigPanel
+        presets={[]}
+        presetId=""
+        onPresetChange={vi.fn()}
+        competencia=""
+        onCompetenciaChange={vi.fn()}
+        telefone={telefone}
+        onTelefoneChange={setTelefone}
+      />
+    );
+  }
 
-it("inicia com +55 e fecha a mascara quando os digitos seguintes chegam", () => {
-  const onTelefoneChange = vi.fn();
-  render(
-    <ConfigPanel presets={[]} presetId="" onPresetChange={vi.fn()} competencia="" onCompetenciaChange={vi.fn()} telefone="" onTelefoneChange={onTelefoneChange} />
-  );
+  const user = userEvent.setup();
+  render(<ControlledConfigPanel />);
   const input = screen.getByLabelText("WhatsApp (opcional)") as HTMLInputElement;
-  expect(input).toHaveValue("+55 ");
-  fireEvent.change(input, { target: { value: "+55 (47" } });
-  expect(onTelefoneChange).toHaveBeenLastCalledWith("+55 (47");
-  fireEvent.change(input, { target: { value: "+55 (47) 9" } });
-  expect(onTelefoneChange).toHaveBeenLastCalledWith("+55 (47) 9");
-});
 
-it("apaga um digito ao pressionar Backspace sobre pontuacao da mascara", () => {
-  const onTelefoneChange = vi.fn();
-  render(
-    <ConfigPanel presets={[]} presetId="" onPresetChange={vi.fn()} competencia="" onCompetenciaChange={vi.fn()} telefone="+55 (47) 9" onTelefoneChange={onTelefoneChange} />
-  );
-  const input = screen.getByLabelText("WhatsApp (opcional)") as HTMLInputElement;
-  input.setSelectionRange(8, 8);
-  fireEvent.keyDown(input, { key: "Backspace" });
-  expect(onTelefoneChange).toHaveBeenLastCalledWith("+55 (47");
+  await user.type(input, "47992012345");
+  expect(input).toHaveValue("(47) 99201-2345");
+
+  await user.keyboard("{Backspace}");
+  expect(input).toHaveValue("(47) 99201-234");
+
+  await user.clear(input);
+  await user.type(input, "47");
+  expect(input).toHaveValue("(47");
+
+  await user.keyboard("{Backspace}");
+  expect(input).toHaveValue("(4");
+
+  await user.keyboard("{Backspace}");
+  expect(input).toHaveValue("");
 });
