@@ -10,13 +10,18 @@ from app.config import Settings
 from app.schemas import CategoriaDocumento, DocumentoClassificado
 
 
-def pytest_itemcollected(item) -> None:
+import pytest
+
+
+@pytest.hookimpl(hookwrapper=True)
+def pytest_runtest_makereport(item, call):
     """Exibe IDs de requisito no formato FEAT-01 na saída verbose do pytest."""
-    nodeid = item._nodeid
-    if "::test_" in nodeid:
-        prefix, name = nodeid.split("::", 1)
+    outcome = yield
+    report = outcome.get_result()
+    if "::test_" in report.nodeid:
+        prefix, name = report.nodeid.split("::", 1)
         formatted = re.sub(r"([A-Z]{2,})_(\d{2})", r"\1-\2", name)
-        item._nodeid = f"{prefix}::{formatted}"
+        report.nodeid = f"{prefix}::{formatted}"
 
 
 def make_settings(tmp_path: Path, api_key: str = "test-gemini-key") -> Settings:
