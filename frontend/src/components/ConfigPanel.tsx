@@ -23,6 +23,19 @@ export function ConfigPanel({
   disabled = false,
 }: ConfigPanelProps) {
   const activePreset = presets.find((p) => p.preset_id === presetId);
+  const formatTelefone = (value: string) => {
+    const inputDigits = value.replace(/\D/g, "").slice(0, 13);
+    const digits = (inputDigits.startsWith("55") ? inputDigits.slice(2) : inputDigits).slice(0, 11);
+    if (!digits) return "";
+    const ddd = digits.slice(0, 2);
+    const numero = digits.slice(2);
+    const prefixo = numero.length > 8 ? 5 : 4;
+    let formatted = `+55 (${ddd}`;
+    if (ddd.length === 2) formatted += ")";
+    if (numero) formatted += ` ${numero.slice(0, prefixo)}`;
+    if (numero.length > prefixo) formatted += `-${numero.slice(prefixo)}`;
+    return formatted;
+  };
 
   return (
     <div className="space-y-4">
@@ -85,7 +98,7 @@ export function ConfigPanel({
             type="tel"
             disabled={disabled}
             value={telefone}
-            onChange={(e) => onTelefoneChange(e.target.value)}
+            onChange={(e) => onTelefoneChange(formatTelefone(e.target.value))}
             placeholder="+55 (11) 99999-8888"
             className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-100 disabled:opacity-50"
           />

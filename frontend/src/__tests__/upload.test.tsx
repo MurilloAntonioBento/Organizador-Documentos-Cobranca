@@ -1,7 +1,8 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { App } from "../App";
+import { ConfigPanel } from "../components/ConfigPanel";
 
 const PRESETS = [
   {
@@ -127,4 +128,21 @@ describe("App 2-screen flow", () => {
     });
     expect(screen.getByText("nf.pdf")).toBeInTheDocument();
   });
+});
+
+it("formata o WhatsApp com DDI e limita a entrada a 13 dígitos", () => {
+  const onTelefoneChange = vi.fn((value: string) => {
+  });
+  const { rerender } = render(
+    <ConfigPanel presets={[]} presetId="" onPresetChange={vi.fn()} competencia="" onCompetenciaChange={vi.fn()} telefone="" onTelefoneChange={onTelefoneChange} />
+  );
+
+  const input = screen.getByLabelText("WhatsApp (opcional)");
+  fireEvent.change(input, { target: { value: "551199999888877" } });
+  expect(onTelefoneChange).toHaveBeenLastCalledWith("+55 (11) 99999-8888");
+  rerender(
+    <ConfigPanel presets={[]} presetId="" onPresetChange={vi.fn()} competencia="" onCompetenciaChange={vi.fn()} telefone="+55 (11) 99999-8888" onTelefoneChange={onTelefoneChange} />
+  );
+  fireEvent.change(input, { target: { value: "" } });
+  expect(onTelefoneChange).toHaveBeenLastCalledWith("");
 });
