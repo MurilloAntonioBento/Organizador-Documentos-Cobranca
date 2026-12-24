@@ -146,3 +146,28 @@ it("formata o WhatsApp com DDI e limita a entrada a 13 dígitos", () => {
   fireEvent.change(input, { target: { value: "" } });
   expect(onTelefoneChange).toHaveBeenLastCalledWith("");
 });
+
+
+it("inicia com +55 e fecha a mascara quando os digitos seguintes chegam", () => {
+  const onTelefoneChange = vi.fn();
+  render(
+    <ConfigPanel presets={[]} presetId="" onPresetChange={vi.fn()} competencia="" onCompetenciaChange={vi.fn()} telefone="" onTelefoneChange={onTelefoneChange} />
+  );
+  const input = screen.getByLabelText("WhatsApp (opcional)") as HTMLInputElement;
+  expect(input).toHaveValue("+55 ");
+  fireEvent.change(input, { target: { value: "+55 (47" } });
+  expect(onTelefoneChange).toHaveBeenLastCalledWith("+55 (47");
+  fireEvent.change(input, { target: { value: "+55 (47) 9" } });
+  expect(onTelefoneChange).toHaveBeenLastCalledWith("+55 (47) 9");
+});
+
+it("apaga um digito ao pressionar Backspace sobre pontuacao da mascara", () => {
+  const onTelefoneChange = vi.fn();
+  render(
+    <ConfigPanel presets={[]} presetId="" onPresetChange={vi.fn()} competencia="" onCompetenciaChange={vi.fn()} telefone="+55 (47) 9" onTelefoneChange={onTelefoneChange} />
+  );
+  const input = screen.getByLabelText("WhatsApp (opcional)") as HTMLInputElement;
+  input.setSelectionRange(8, 8);
+  fireEvent.keyDown(input, { key: "Backspace" });
+  expect(onTelefoneChange).toHaveBeenLastCalledWith("+55 (47");
+});

@@ -24,17 +24,21 @@ export function ConfigPanel({
 }: ConfigPanelProps) {
   const activePreset = presets.find((p) => p.preset_id === presetId);
   const formatTelefone = (value: string) => {
-    const inputDigits = value.replace(/\D/g, "").slice(0, 13);
+    const inputDigits = value.replace(/\D/g, "");
     const digits = (inputDigits.startsWith("55") ? inputDigits.slice(2) : inputDigits).slice(0, 11);
-    if (!digits) return "";
+    if (!digits) return "+55 ";
     const ddd = digits.slice(0, 2);
     const numero = digits.slice(2);
     const prefixo = numero.length > 8 ? 5 : 4;
-    let formatted = `+55 (${ddd}`;
-    if (ddd.length === 2) formatted += ")";
+    let formatted = `+55 ${ddd ? `(${ddd}` : ""}`;
+    if (digits.length >= 3) formatted += ")";
     if (numero) formatted += ` ${numero.slice(0, prefixo)}`;
-    if (numero.length > prefixo) formatted += `-${numero.slice(prefixo)}`;
+    if (digits.length >= 8 && numero.length > prefixo) formatted += `-${numero.slice(prefixo)}`;
     return formatted;
+  };
+  const handleTelefoneChange = (value: string) => {
+    const formatted = formatTelefone(value);
+    onTelefoneChange(formatted === "+55 " ? "" : formatted);
   };
 
   return (
@@ -97,8 +101,18 @@ export function ConfigPanel({
             id="telefone-input"
             type="tel"
             disabled={disabled}
-            value={telefone}
-            onChange={(e) => onTelefoneChange(formatTelefone(e.target.value))}
+            value={telefone || "+55 "}
+            onChange={(e) => handleTelefoneChange(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key !== "Backspace") return;
+              const input = e.currentTarget;
+              const caret = input.selectionStart ?? input.value.length;
+              if (caret > 4 && /[()\- ]/.test(input.value[caret - 1] ?? "")) {
+                e.preventDefault();
+                const digits = input.value.replace(/\D/g, "").replace(/^55/, "").slice(0, -1);
+                handleTelefoneChange(digits);
+              }
+            }}
             placeholder="+55 (11) 99999-8888"
             className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-100 disabled:opacity-50"
           />
