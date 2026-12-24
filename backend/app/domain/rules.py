@@ -5,6 +5,7 @@ from typing import Callable
 
 from app.domain.presets import get_preset
 from app.domain.sanitizer import slug_key
+from app.domain.whatsapp import build_whatsapp_message
 from app.schemas import (
     AlertaDocumentoAPI,
     BatchRecord,
@@ -51,7 +52,7 @@ def group_valid_docs_by_client(
 
 def recompute_batch(
     batch: BatchRecord,
-    whatsapp_builder: Callable[[str, str, ChecklistClienteResponse, list[DocumentoRecord]], str] | None = None,
+    whatsapp_builder: Callable[[str, str, ChecklistClienteResponse, list[DocumentoRecord]], str] | None = build_whatsapp_message,
 ) -> BatchRecord:
     preset = get_preset(batch.preset_id)
     valid_docs = [d for d in batch.documentos if d.status in VALID_STATUSES]
