@@ -8,25 +8,25 @@ Aplicação web full-stack desenvolvida para automatizar a triagem, classificaç
 
 Área de envio em lote (arquivos soltos, pastas inteiras ou `.zip`), seleção de perfil de checklist, competência e telefone com máscara:
 
-![Tela Principal Desktop](https://github.com)
+<img src="docs/principalPC.png" alt="Aplicação em 375px" width="1000">
 
 ### Tela Principal — Responsividade (Mobile)
 
 Interface adaptada para dispositivos móveis mantendo todas as opções de envio e configuração:
 
-![Tela Principal Mobile](https://github.com)
+<img src="docs/principalCelular.png" alt="Aplicação em 375px" width="300">
 
 ### Dashboard de Auditoria e Cobrança (Desktop)
 
 Painel com métricas de produtividade, tabela de auditoria _Human-in-the-Loop_ (nível de confiança, justificativa da IA e edição rápida), alertas de duplicidade/competência, download do `.zip` organizado e cobrança gerada para WhatsApp:
 
-![Dashboard Desktop](https://github.com)
+<img src="docs/organizadoPC.png" alt="Aplicação em 375px" width="1000">
 
 ### Dashboard de Auditoria e Cobrança (Mobile)
 
 Visualização responsiva do painel de revisão e disparo rápido via WhatsApp no celular:
 
-![Dashboard Mobile](https://github.com)
+<img src="docs/organizadoCelular.png" alt="Aplicação em 375px" width="300">
 
 ## Como executar
 
@@ -84,11 +84,17 @@ npm run dev
 
 ### Tecnologias utilizadas
 
-![React](https://jsdelivr.net)
-![TypeScript](https://jsdelivr.net)
-![TailwindCSS](https://jsdelivr.net)
-![Python](https://jsdelivr.net)
-![FastAPI](https://jsdelivr.net)
+<div data-importer="techs" align="left">
+  <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/react/react-original.svg" height="40" alt="react logo"  />
+  <img width="12" />
+  <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/typescript/typescript-original.svg" height="40" alt="typescript logo"  />
+  <img width="12" />
+  <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/tailwindcss/tailwindcss-original-wordmark.svg" height="40" alt="tailwindcss logo"  />
+  <img width="12" />
+  <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/python/python-original.svg" height="40" alt="python logo"  />
+  <img width="12" />
+  <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/fastapi/fastapi-original.svg" height="40" alt="fastapi logo"  />
+</div>
 
 - **Front-end:** React, TypeScript, Vite, Tailwind CSS, Lucide Icons, Vitest
 - **Back-end:** Python, FastAPI, Pydantic v2, PyMuPDF (`fitz`), Google GenAI SDK, Pytest
@@ -152,10 +158,4 @@ Com mais tempo, eu priorizaria:
 3. Implementar envio via _Server-Sent Events_ (SSE) ou WebSockets no lugar de _polling_ para atualizar o progresso de cada arquivo em tempo real.
 
 # Autor: Murillo Antonio Bento
-
-[![LinkedIn](https://shields.io)](https://linkedin.com)
-[![GitHub](https://shields.io)](https://github.com)
-
-![Footer](https://vercel.app)
-
 <img width=100% src="https://capsule-render.vercel.app/api?type=waving&color=8F0D87&height=120&section=footer"/>
