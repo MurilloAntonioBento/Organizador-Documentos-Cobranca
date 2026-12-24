@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import re
 from pathlib import Path
 
 import pymupdf
@@ -7,6 +8,15 @@ from pydantic import SecretStr
 
 from app.config import Settings
 from app.schemas import CategoriaDocumento, DocumentoClassificado
+
+
+def pytest_itemcollected(item) -> None:
+    """Exibe IDs de requisito no formato FEAT-01 na saída verbose do pytest."""
+    nodeid = item._nodeid
+    if "::test_" in nodeid:
+        prefix, name = nodeid.split("::", 1)
+        formatted = re.sub(r"([A-Z]{2,})_(\d{2})", r"\1-\2", name)
+        item._nodeid = f"{prefix}::{formatted}"
 
 
 def make_settings(tmp_path: Path, api_key: str = "test-gemini-key") -> Settings:

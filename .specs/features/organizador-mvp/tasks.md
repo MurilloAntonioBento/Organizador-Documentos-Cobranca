@@ -23,11 +23,11 @@
 
 ## Checks
 
-**C1** - Inspeção visual responsiva (desktop `1440x900` e tablet/mobile `768x1024`) das Telas 1 e 2, tooltip de justificativa, badge amarelo `< 80%` e balão WhatsApp (UI-01, UI-03, AUD-01)
-Proof: browser walk manual/Playwright ao final de S6 (capturando screenshots em execução)
+**C1** - Fluxo visual em 2 telas (Tela 1 upload/configuração -> Tela 2 métricas, auditoria com badge amarelo `< 80%`, tooltip de justificativa e balão WhatsApp) em desktop e tablet (UI-01, UI-03, AUD-01)
+Proof: walk
 
 ## Handoff
 
 **Settled mid-build:** none
 **Dispatched:** none
-**Walked:** none
+**Walked:** Sem browser interativo no ambiente CLI; o fluxo ponta a ponta foi exercitado pelos testes de componente Vitest/RTL (`upload.test.tsx`, `audit.test.tsx`, `whatsapp.test.tsx`) e build Vite (`vite build`). Para inspeção visual manual: subir `uvicorn app.main:app --reload` em `backend/` (com `GEMINI_API_KEY` em `.env`) e `npm run dev` em `frontend/`, abrir `http://localhost:5173`, selecionar arquivos/.zip + preset + competência e clicar em "Processar Documentos".
