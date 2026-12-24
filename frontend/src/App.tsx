@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { AlertCircle, FileCheck2, Loader2, RefreshCw } from "lucide-react";
+import { AlertCircle, Loader2, RefreshCw } from "lucide-react";
 import {
   createBatch,
   fetchBatch,
@@ -11,6 +11,8 @@ import {
 import { AuditTable } from "./components/AuditTable";
 import { ConfigPanel } from "./components/ConfigPanel";
 import { MetricsBar } from "./components/MetricsBar";
+import { SiteFooter } from "./components/SiteFooter";
+import { SiteHeader } from "./components/SiteHeader";
 import { UploadDropzone } from "./components/UploadDropzone";
 import { WhatsAppCard } from "./components/WhatsAppCard";
 import type {
@@ -123,47 +125,35 @@ export function App() {
     ) ?? false;
 
   return (
-    <div className="min-h-screen bg-slate-50">
-      <header className="sticky top-0 z-10 border-b border-slate-200 bg-white/95 backdrop-blur">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3.5 sm:px-6">
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-indigo-600 text-white shadow-sm">
-              <FileCheck2 className="h-5 w-5" />
-            </div>
-            <div>
-              <h1 className="text-base font-semibold leading-tight text-slate-900">
-                DocFlow Cobrança
-              </h1>
-              <p className="text-[11px] text-slate-500">
-                Organizador Inteligente de Documentos e Pendências
-              </p>
-            </div>
-          </div>
+    <div id="top" className="flex min-h-screen flex-col bg-slate-50">
+      <a
+        href="#conteudo"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-indigo-600 focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white focus:shadow-lg focus:outline-none focus:ring-2 focus:ring-indigo-300 focus:ring-offset-2"
+      >
+        Pular para o conteúdo
+      </a>
 
-          {batch && (
-            <button
-              type="button"
-              onClick={() => {
-                setBatch(null);
-                setFiles([]);
-                setError(null);
-              }}
-              className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
-            >
-              Novo Lote
-            </button>
-          )}
-        </div>
-      </header>
+      <SiteHeader
+        hasBatch={batch !== null}
+        onNewBatch={() => {
+          setBatch(null);
+          setFiles([]);
+          setError(null);
+        }}
+      />
 
-      <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
+      <main
+        id="conteudo"
+        className="mx-auto w-full max-w-7xl flex-1 scroll-mt-24 px-4 py-8 sm:px-6"
+      >
+        <div key={showDashboard ? "dashboard" : "upload"} className="screen-enter">
         {!showDashboard ? (
           <form onSubmit={handleSubmit} className="mx-auto max-w-3xl space-y-6">
             <div className="text-center">
-              <h2 className="text-2xl font-bold tracking-tight text-slate-900">
+              <h1 className="text-balance text-2xl font-bold tracking-tight text-slate-900">
                 Organize documentos de clientes em segundos
-              </h2>
-              <p className="mt-1.5 text-sm text-slate-600">
+              </h1>
+              <p className="mx-auto mt-1.5 max-w-2xl text-pretty text-sm text-slate-600">
                 Envie PDFs, fotos de comprovantes, pastas ou arquivos .zip. A IA
                 classifica, identifica pendências e prepara a cobrança via WhatsApp.
               </p>
@@ -190,36 +180,40 @@ export function App() {
               {error && (
                 <div
                   role="alert"
-                  className="flex items-start justify-between gap-3 rounded-lg border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs text-red-700"
+                  className="soft-pop flex items-start justify-between gap-3 rounded-lg border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs text-red-700"
                 >
                   <div className="flex items-start gap-2">
-                    <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+                    <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
                     <span>{error}</span>
                   </div>
                   <button
                     type="submit"
-                    className="inline-flex shrink-0 items-center gap-1 font-semibold underline hover:text-red-900"
+                    className="inline-flex shrink-0 items-center gap-1 rounded font-semibold underline underline-offset-2 transition-colors duration-150 hover:text-red-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-2"
                   >
-                    <RefreshCw className="h-3 w-3" />
+                    <RefreshCw className="h-3 w-3" aria-hidden="true" />
                     Tentar novamente
                   </button>
                 </div>
               )}
 
               {batch?.status === "processing" && (
-                <div className="rounded-lg border border-indigo-100 bg-indigo-50 px-4 py-3">
+                <div
+                  role="status"
+                  aria-live="polite"
+                  className="soft-pop rounded-lg border border-indigo-100 bg-indigo-50 px-4 py-3"
+                >
                   <div className="flex items-center justify-between text-xs font-medium text-indigo-800">
                     <span className="inline-flex items-center gap-2">
-                      <Loader2 className="h-4 w-4 animate-spin" />
+                      <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
                       Analisando documentos com IA...
                     </span>
-                    <span>
+                    <span className="tabular-nums">
                       {batch.progresso.concluidos} / {batch.progresso.total}
                     </span>
                   </div>
                   <div className="mt-2 h-2 overflow-hidden rounded-full bg-indigo-100">
                     <div
-                      className="h-full bg-indigo-600 transition-all"
+                      className="h-full rounded-full bg-indigo-600 transition-[width] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
                       style={{
                         width: `${
                           batch.progresso.total > 0
@@ -238,11 +232,11 @@ export function App() {
               <button
                 type="submit"
                 disabled={files.length === 0 || isProcessing}
-                className="flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:bg-slate-300"
+                className="flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-3 text-sm font-semibold text-white shadow-[0_10px_24px_-12px_rgba(79,70,229,0.65)] transition duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 hover:bg-indigo-500 hover:shadow-[0_16px_34px_-14px_rgba(79,70,229,0.75)] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:translate-y-0 disabled:bg-slate-300 disabled:shadow-none"
               >
                 {isProcessing ? (
                   <>
-                    <Loader2 className="h-4 w-4 animate-spin" />
+                    <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
                     Processando Documentos...
                   </>
                 ) : (
@@ -256,9 +250,9 @@ export function App() {
             {error && (
               <div
                 role="alert"
-                className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-2.5 text-xs text-red-700"
+                className="soft-pop flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-2.5 text-xs text-red-700"
               >
-                <AlertCircle className="h-4 w-4 shrink-0" />
+                <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
                 <span>{error}</span>
               </div>
             )}
@@ -286,7 +280,10 @@ export function App() {
             </div>
           </div>
         )}
+        </div>
       </main>
+
+      <SiteFooter />
     </div>
   );
 }

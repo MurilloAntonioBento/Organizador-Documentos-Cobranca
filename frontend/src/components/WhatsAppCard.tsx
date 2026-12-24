@@ -29,7 +29,7 @@ export function WhatsAppCard({
     return (
       <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
         <div className="flex items-center gap-2 text-slate-700">
-          <MessageCircle className="h-5 w-5 text-emerald-600" />
+          <MessageCircle className="h-5 w-5 text-emerald-600" aria-hidden="true" />
           <h2 className="text-sm font-semibold">Cobrança via WhatsApp</h2>
         </div>
         <p className="mt-3 text-xs text-slate-500">
@@ -82,7 +82,7 @@ export function WhatsAppCard({
       <div className="flex items-center justify-between gap-2 bg-[#075E54] px-4 py-3 text-white">
         <div className="flex items-center gap-2.5">
           <div className="flex h-8 w-8 items-center justify-center rounded-full bg-white/20">
-            <MessageCircle className="h-4 w-4" />
+            <MessageCircle className="h-4 w-4" aria-hidden="true" />
           </div>
           <div>
             <p className="text-xs font-semibold">Cobrança Rápida • WhatsApp</p>
@@ -109,7 +109,7 @@ export function WhatsAppCard({
                 setSelectedIdx(Number(e.target.value));
                 setCopied(false);
               }}
-              className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs"
+              className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs outline-none transition-[border-color,box-shadow] duration-150 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
             >
               {mensagens.map((m, idx) => (
                 <option key={m.cliente_identificado} value={idx}>
@@ -145,25 +145,35 @@ export function WhatsAppCard({
         </div>
 
         {copyError && (
-          <p className="text-[11px] text-red-600">{copyError}</p>
+          <p role="alert" className="soft-pop text-[11px] text-red-600">
+            {copyError}
+          </p>
         )}
 
         <div className="grid gap-2 sm:grid-cols-2">
           <button
             type="button"
             onClick={handleCopy}
-            className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
+            aria-live="polite"
+            className={`inline-flex items-center justify-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-semibold shadow-sm transition duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 ${
+              copied
+                ? "border-emerald-300 bg-emerald-50 text-emerald-700 hover:bg-emerald-50"
+                : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50 hover:shadow-md"
+            }`}
           >
             {copied ? (
-              <>
-                <Check className="h-4 w-4 text-emerald-600" />
+              <span key="copied" className="copy-confirm inline-flex items-center gap-1.5">
+                <Check
+                  className="h-4 w-4 text-emerald-600"
+                  aria-hidden="true"
+                />
                 Copiado!
-              </>
+              </span>
             ) : (
-              <>
-                <Copy className="h-4 w-4" />
+              <span key="copy" className="inline-flex items-center gap-1.5">
+                <Copy className="h-4 w-4" aria-hidden="true" />
                 Copiar Mensagem
-              </>
+              </span>
             )}
           </button>
 
@@ -171,9 +181,9 @@ export function WhatsAppCard({
             href={waUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#25D366] px-3 py-2 text-xs font-semibold text-white transition hover:bg-[#1fb858]"
+            className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#25D366] px-3 py-2 text-xs font-semibold text-white shadow-sm transition duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 hover:bg-[#1fb858] hover:shadow-md hover:shadow-emerald-600/20 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2"
           >
-            <ExternalLink className="h-4 w-4" />
+            <ExternalLink className="h-4 w-4" aria-hidden="true" />
             Abrir no WhatsApp Web
           </a>
         </div>
