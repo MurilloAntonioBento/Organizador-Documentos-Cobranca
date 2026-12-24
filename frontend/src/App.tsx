@@ -125,7 +125,7 @@ export function App() {
     ) ?? false;
 
   return (
-    <div id="top" className="flex min-h-screen flex-col bg-slate-50">
+    <div id="top" className="flex min-h-dvh flex-col bg-slate-50">
       <a
         href="#conteudo"
         className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-indigo-600 focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white focus:shadow-lg focus:outline-none focus:ring-2 focus:ring-indigo-300 focus:ring-offset-2"
@@ -144,22 +144,22 @@ export function App() {
 
       <main
         id="conteudo"
-        className="mx-auto w-full max-w-7xl flex-1 scroll-mt-24 px-4 py-8 sm:px-6"
+        className="mx-auto w-full max-w-7xl flex-1 scroll-mt-24 px-4 py-10 sm:px-6 sm:py-14"
       >
         <div key={showDashboard ? "dashboard" : "upload"} className="screen-enter">
         {!showDashboard ? (
-          <form onSubmit={handleSubmit} className="mx-auto max-w-3xl space-y-6">
+          <form onSubmit={handleSubmit} className="mx-auto max-w-3xl space-y-8">
             <div className="text-center">
-              <h1 className="text-balance text-2xl font-bold tracking-tight text-slate-900">
+              <h1 className="text-balance text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
                 Organize documentos de clientes em segundos
               </h1>
-              <p className="mx-auto mt-1.5 max-w-2xl text-pretty text-sm text-slate-600">
-                Envie PDFs, fotos de comprovantes, pastas ou arquivos .zip. A IA
-                classifica, identifica pendências e prepara a cobrança via WhatsApp.
+              <p className="mx-auto mt-2.5 max-w-xl text-pretty text-sm leading-relaxed text-slate-600">
+                Envie PDFs, fotos ou um .zip. A IA organiza, aponta pendências e
+                prepara a cobrança no WhatsApp.
               </p>
             </div>
 
-            <div className="space-y-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+            <div className="space-y-8 rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm sm:p-9">
               <UploadDropzone
                 files={files}
                 onFilesChange={setFiles}
@@ -180,7 +180,7 @@ export function App() {
               {error && (
                 <div
                   role="alert"
-                  className="soft-pop flex items-start justify-between gap-3 rounded-lg border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs text-red-700"
+                  className="soft-pop flex items-start justify-between gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-xs text-red-700"
                 >
                   <div className="flex items-start gap-2">
                     <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
@@ -200,7 +200,7 @@ export function App() {
                 <div
                   role="status"
                   aria-live="polite"
-                  className="soft-pop rounded-lg border border-indigo-100 bg-indigo-50 px-4 py-3"
+                  className="soft-pop rounded-xl border border-indigo-100 bg-indigo-50/70 px-4 py-3"
                 >
                   <div className="flex items-center justify-between text-xs font-medium text-indigo-800">
                     <span className="inline-flex items-center gap-2">
@@ -232,7 +232,7 @@ export function App() {
               <button
                 type="submit"
                 disabled={files.length === 0 || isProcessing}
-                className="flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-3 text-sm font-semibold text-white shadow-[0_10px_24px_-12px_rgba(79,70,229,0.65)] transition duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 hover:bg-indigo-500 hover:shadow-[0_16px_34px_-14px_rgba(79,70,229,0.75)] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:translate-y-0 disabled:bg-slate-300 disabled:shadow-none"
+                className="flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-5 py-3.5 text-sm font-semibold text-white shadow-sm transition duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-indigo-500 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:bg-slate-200 disabled:text-slate-600 disabled:shadow-none"
               >
                 {isProcessing ? (
                   <>
@@ -246,11 +246,12 @@ export function App() {
             </div>
           </form>
         ) : (
-          <div className="space-y-6">
+          <div className="space-y-6 sm:space-y-8">
+            <h1 className="sr-only">Resultado do lote</h1>
             {error && (
               <div
                 role="alert"
-                className="soft-pop flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-2.5 text-xs text-red-700"
+                className="soft-pop flex items-center gap-2 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-xs text-red-700"
               >
                 <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
                 <span>{error}</span>
@@ -259,7 +260,7 @@ export function App() {
 
             <MetricsBar metricas={batch.metricas} />
 
-            <div className="grid items-start gap-6 lg:grid-cols-12">
+            <div className="grid items-start gap-6 lg:grid-cols-12 lg:gap-8">
               <div className="min-w-0 lg:col-span-8">
                 <AuditTable
                   documentos={batch.documentos}

@@ -2,16 +2,22 @@
 
 :root {
   color-scheme: light;
+  --scrollbar-track: #f8fafc;
+  --scrollbar-thumb: #cbd5e1;
+  --scrollbar-thumb-hover: #6366f1;
 }
 
 html {
   scroll-behavior: smooth;
   scroll-padding-top: 5.5rem;
-  -webkit-tap-highlight-color: rgba(79, 70, 229, 0.16);
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+  overscroll-behavior-y: none;
 }
 
 body {
   min-height: 100vh;
+  min-height: 100dvh;
 }
 
 ::selection {
@@ -19,10 +25,29 @@ body {
   color: #1e1b4b;
 }
 
-/* Barra de scroll fina e alinhada à paleta Indigo/Slate */
+button,
+a,
+[role="button"] {
+  touch-action: manipulation;
+}
+
+button,
+[role="button"] {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* Navbar recolhe e retorna com física suave, sem alterar o fluxo do layout */
+.site-header {
+  transition:
+    transform 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 220ms ease;
+}
+
+/* Barra de scroll fina na paleta Slate/Indigo (Chrome, Edge e Firefox) */
 * {
   scrollbar-width: thin;
-  scrollbar-color: rgba(148, 163, 184, 0.55) transparent;
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
 }
 
 *::-webkit-scrollbar {
@@ -31,23 +56,32 @@ body {
 }
 
 *::-webkit-scrollbar-track {
-  background: transparent;
+  background-color: var(--scrollbar-track);
 }
 
 *::-webkit-scrollbar-thumb {
-  border: 3px solid transparent;
+  border: 2px solid var(--scrollbar-track);
   border-radius: 9999px;
-  background-color: rgba(148, 163, 184, 0.5);
-  background-clip: content-box;
-  transition: background-color 200ms cubic-bezier(0.22, 1, 0.36, 1);
+  background-color: var(--scrollbar-thumb);
+  background-clip: padding-box;
+  transition: background-color 200ms ease;
 }
 
 *::-webkit-scrollbar-thumb:hover {
-  background-color: rgba(99, 102, 241, 0.72);
+  background-color: var(--scrollbar-thumb-hover);
 }
 
 *::-webkit-scrollbar-corner {
-  background: transparent;
+  background-color: var(--scrollbar-track);
+}
+
+@media (pointer: coarse) {
+  input:not([type="file"]):not([type="hidden"]),
+  select,
+  textarea {
+    /* Evita o zoom automático do iOS ao focar campos com fonte menor que 16px. */
+    font-size: 16px !important;
+  }
 }
 
 @keyframes screen-enter {
@@ -129,6 +163,13 @@ body {
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+
+  .site-header {
+    transform: none !important;
+    opacity: 1 !important;
+    pointer-events: auto !important;
+    transition: none !important;
   }
 
   *,

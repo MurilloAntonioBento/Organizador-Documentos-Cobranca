@@ -6,52 +6,46 @@ interface MetricsBarProps {
 }
 
 export function MetricsBar({ metricas }: MetricsBarProps) {
+  const pending = metricas.pendencias_encontradas;
+
   return (
-    <div className="grid gap-4 sm:grid-cols-3">
-      <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-        <div className="flex items-center justify-between">
-          <p className="text-xs font-medium text-slate-500">
-            Total de Arquivos Processados
-          </p>
-          <FileCheck2 className="h-4 w-4 text-indigo-600" />
+    <section
+      aria-label="Resumo do lote"
+      className="grid grid-cols-1 divide-y divide-slate-100 rounded-2xl border border-slate-200 bg-white sm:grid-cols-3 sm:divide-x sm:divide-y-0"
+    >
+      <div className="p-5 sm:p-6">
+        <div className="flex items-center gap-2 text-slate-500">
+          <FileCheck2 className="h-4 w-4 shrink-0" aria-hidden="true" />
+          <p className="text-xs font-medium">Total de Arquivos Processados</p>
         </div>
-        <p className="mt-2 text-2xl font-bold text-slate-900">
+        <p className="mt-2 text-2xl font-semibold tabular-nums tracking-tight text-slate-900">
           {metricas.total_arquivos_processados}
         </p>
       </div>
 
-      <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-        <div className="flex items-center justify-between">
-          <p className="text-xs font-medium text-slate-500">
-            Pendências Encontradas
-          </p>
-          <AlertTriangle className="h-4 w-4 text-amber-500" />
+      <div className="p-5 sm:p-6">
+        <div className="flex items-center gap-2 text-slate-500">
+          <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" />
+          <p className="text-xs font-medium">Pendências Encontradas</p>
         </div>
         <p
-          className={`mt-2 text-2xl font-bold ${
-            metricas.pendencias_encontradas > 0
-              ? "text-amber-600"
-              : "text-emerald-600"
+          className={`mt-2 text-2xl font-semibold tabular-nums tracking-tight ${
+            pending > 0 ? "text-amber-700" : "text-emerald-700"
           }`}
         >
-          {metricas.pendencias_encontradas}
+          {pending}
         </p>
       </div>
 
-      <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-        <div className="flex items-center justify-between">
-          <p className="text-xs font-medium text-slate-500">
-            Tempo Manual Economizado
-          </p>
-          <Clock className="h-4 w-4 text-emerald-600" />
+      <div className="p-5 sm:p-6">
+        <div className="flex items-center gap-2 text-slate-500">
+          <Clock className="h-4 w-4 shrink-0" aria-hidden="true" />
+          <p className="text-xs font-medium">Tempo Manual Economizado</p>
         </div>
-        <p className="mt-2 text-2xl font-bold text-emerald-600">
+        <p className="mt-2 text-2xl font-semibold tabular-nums tracking-tight text-emerald-700">
           ~{metricas.tempo_economizado_minutos} min
         </p>
-        <p className="mt-0.5 text-[11px] text-slate-400">
-          Estimativa de ~2 min por arquivo válido
-        </p>
       </div>
-    </div>
+    </section>
   );
 }

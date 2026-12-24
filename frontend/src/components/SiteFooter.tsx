@@ -59,7 +59,7 @@ export function SiteFooter() {
             <button
               type="button"
               onClick={scrollToTop}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-white/[0.06] px-3.5 py-2 text-xs font-semibold text-white transition duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 hover:border-indigo-400/50 hover:bg-indigo-500/20 hover:shadow-lg hover:shadow-indigo-950/40 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-white/15 bg-white/[0.06] px-3.5 py-2 text-xs font-semibold text-white transition duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-indigo-400/50 hover:bg-indigo-500/20 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 sm:min-h-0"
             >
               <ArrowUp className="h-3.5 w-3.5" aria-hidden="true" />
               Voltar ao topo

@@ -15,6 +15,11 @@ function extractLocalDigits(value: string): string {
   return (hasDdi ? rawDigits.slice(2) : rawDigits).slice(0, 11);
 }
 
+const FIELD_CLASS =
+  "min-h-11 w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-800 outline-none transition-[border-color,box-shadow] duration-150 placeholder:text-slate-500 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-500 sm:min-h-0";
+
+const LABEL_CLASS = "mb-1.5 block text-xs font-medium text-slate-600";
+
 interface ConfigPanelProps {
   presets: PresetChecklist[];
   presetId: string;
@@ -50,13 +55,10 @@ export function ConfigPanel({
   };
 
   return (
-    <div className="space-y-4">
-      <div className="grid gap-4 sm:grid-cols-3">
+    <div className="space-y-5">
+      <div className="grid gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
         <div>
-          <label
-            htmlFor="preset-select"
-            className="mb-1 block text-xs font-medium text-slate-700"
-          >
+          <label htmlFor="preset-select" className={LABEL_CLASS}>
             Checklist Esperado
           </label>
           <select
@@ -65,7 +67,7 @@ export function ConfigPanel({
             disabled={disabled}
             value={presetId}
             onChange={(e) => onPresetChange(e.target.value)}
-            className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 outline-none transition-[border-color,box-shadow] duration-150 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 disabled:opacity-50"
+            className={FIELD_CLASS}
           >
             {presets.map((p) => (
               <option key={p.preset_id} value={p.preset_id}>
@@ -83,10 +85,7 @@ export function ConfigPanel({
         </div>
 
         <div>
-          <label
-            htmlFor="competencia-input"
-            className="mb-1 block text-xs font-medium text-slate-700"
-          >
+          <label htmlFor="competencia-input" className={LABEL_CLASS}>
             Competência de Referência
           </label>
           <input
@@ -97,23 +96,20 @@ export function ConfigPanel({
             disabled={disabled}
             value={competencia}
             onChange={(e) => onCompetenciaChange(e.target.value)}
-            className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 outline-none transition-[border-color,box-shadow] duration-150 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 disabled:opacity-50"
+            className={FIELD_CLASS}
           />
         </div>
 
-        <div>
-          <label
-            htmlFor="telefone-input"
-            className="mb-1 block text-xs font-medium text-slate-700"
-          >
+        <div className="sm:col-span-2 lg:col-span-1">
+          <label htmlFor="telefone-input" className={LABEL_CLASS}>
             WhatsApp (opcional)
           </label>
           <div
-            className={`flex overflow-hidden rounded-lg border border-slate-300 bg-white transition-[border-color,box-shadow] duration-150 focus-within:border-indigo-500 focus-within:ring-2 focus-within:ring-indigo-100 ${
-              disabled ? "opacity-50" : ""
+            className={`flex overflow-hidden rounded-xl border border-slate-200 transition-[border-color,box-shadow] duration-150 focus-within:border-indigo-500 focus-within:ring-2 focus-within:ring-indigo-500/20 ${
+              disabled ? "bg-slate-50" : "bg-white"
             }`}
           >
-            <span className="inline-flex shrink-0 select-none items-center gap-1.5 border-r border-slate-300 bg-slate-50 px-2.5 text-sm font-medium text-slate-700">
+            <span className="inline-flex shrink-0 select-none items-center gap-1.5 border-r border-slate-200 bg-slate-50 px-2.5 text-sm font-medium text-slate-700">
               <svg
                 aria-hidden="true"
                 viewBox="0 0 24 16"
@@ -142,19 +138,19 @@ export function ConfigPanel({
               value={formatTelefoneDigits(localDigits)}
               onChange={(e) => handleTelefoneChange(e.target.value)}
               placeholder="(11) 99999-8888"
-              className="min-w-0 flex-1 px-3 py-2 text-sm text-slate-800 outline-none placeholder:text-slate-500 disabled:opacity-50"
+              className="min-h-11 min-w-0 flex-1 bg-transparent px-3 py-2.5 text-sm text-slate-800 outline-none placeholder:text-slate-500 disabled:cursor-not-allowed disabled:text-slate-500 sm:min-h-0"
             />
           </div>
         </div>
       </div>
 
       {activePreset && (
-        <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-slate-600">
-          <span className="font-medium">Itens obrigatórios:</span>
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5 text-[11px] text-slate-500">
+          <span className="font-medium text-slate-600">Checklist obrigatório</span>
           {activePreset.categorias_obrigatorias.map((cat) => (
             <span
               key={cat}
-              className="rounded-full bg-indigo-50 px-2 py-0.5 font-medium text-indigo-700"
+              className="rounded-md bg-slate-100 px-2 py-0.5 font-medium text-slate-600"
             >
               {cat}
             </span>
@@ -162,12 +158,17 @@ export function ConfigPanel({
         </div>
       )}
 
-      <div className="flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50/70 px-3 py-2.5 text-xs text-amber-900">
-        <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
+      <div className="flex items-start gap-2.5 rounded-xl bg-slate-50 px-4 py-3 text-[11px] leading-relaxed text-slate-600">
+        <ShieldAlert
+          className="mt-0.5 h-3.5 w-3.5 shrink-0 text-slate-400"
+          aria-hidden="true"
+        />
         <p>
-          <strong>Aviso de privacidade (LGPD):</strong> caso este ambiente esteja
-          utilizando chave Gemini Free Tier, evite enviar documentos reais com dados
-          pessoais ou fiscais sensíveis. Em produção, utilize chave Paid Tier.
+          <strong className="font-semibold text-slate-700">
+            Aviso de privacidade (LGPD):
+          </strong>{" "}
+          em ambiente com chave Gemini Free Tier, evite documentos reais com dados
+          sensíveis. Em produção, use chave Paid Tier.
         </p>
       </div>
     </div>

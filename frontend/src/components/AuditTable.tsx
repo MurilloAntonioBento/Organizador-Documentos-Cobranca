@@ -52,7 +52,7 @@ function JustificationTooltip({ text }: { text: string }) {
         onKeyDown={(e) => {
           if (e.key === "Escape") close();
         }}
-        className="inline-flex items-center rounded-full p-0.5 text-slate-500 transition-colors duration-150 hover:text-indigo-600 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-1"
+        className="inline-flex h-6 w-6 items-center justify-center rounded-md text-slate-500 transition-colors duration-150 hover:bg-slate-100 hover:text-indigo-600 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-1"
       >
         <Info className="h-3.5 w-3.5" aria-hidden="true" />
       </button>
@@ -79,6 +79,9 @@ const CATEGORIAS: CategoriaDocumento[] = [
   "Extrato",
   "Outros",
 ];
+
+const INPUT_CLASS =
+  "w-full rounded-lg border border-slate-300 px-2 py-1.5 text-xs text-slate-800 outline-none transition-[border-color,box-shadow] duration-150 placeholder:text-slate-500 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20";
 
 interface AuditTableProps {
   documentos: DocumentoItem[];
@@ -127,14 +130,14 @@ export function AuditTable({
   }
 
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white shadow-sm">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 px-5 py-4">
-        <div>
+    <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-5 py-4">
+        <div className="min-w-0">
           <h2 className="text-sm font-semibold text-slate-900">
-            Auditoria &amp; Revisão (Human-in-the-Loop)
+            Auditoria e revisão
           </h2>
-          <p className="text-xs text-slate-500">
-            Itens com confiança abaixo de 80% são destacados em amarelo para revisão rápida.
+          <p className="mt-0.5 text-xs text-slate-500">
+            Itens com confiança abaixo de 80% ficam destacados para revisão.
           </p>
         </div>
 
@@ -144,10 +147,10 @@ export function AuditTable({
           onClick={(e) => {
             if (!canDownload) e.preventDefault();
           }}
-          className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-semibold shadow-sm transition duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 ${
+          className={`inline-flex min-h-11 items-center gap-2 rounded-lg px-4 py-2 text-xs font-semibold transition duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 sm:min-h-0 ${
             canDownload
-              ? "bg-indigo-600 text-white shadow-[0_10px_24px_-12px_rgba(79,70,229,0.65)] hover:-translate-y-0.5 hover:bg-indigo-500 hover:shadow-[0_16px_32px_-14px_rgba(79,70,229,0.75)] active:scale-[0.98]"
-              : "pointer-events-none cursor-not-allowed bg-slate-200 text-slate-500"
+              ? "bg-indigo-600 text-white shadow-sm hover:bg-indigo-500"
+              : "pointer-events-none cursor-not-allowed bg-slate-100 text-slate-600"
           }`}
         >
           <Download className="h-4 w-4" aria-hidden="true" />
@@ -164,16 +167,24 @@ export function AuditTable({
         </div>
       )}
 
-      <div className="overflow-x-auto">
-        <table className="w-full min-w-[760px] text-left text-xs">
-          <thead className="border-b border-slate-200 bg-slate-50 text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+      <div className="overflow-x-auto overscroll-x-contain">
+        <table className="w-full min-w-[760px] table-fixed text-left text-xs">
+          <colgroup>
+            <col className="w-[16%]" />
+            <col className="w-[24%]" />
+            <col className="w-[16%]" />
+            <col className="w-[12%]" />
+            <col className="w-[12%]" />
+            <col className="w-[20%]" />
+          </colgroup>
+          <thead className="border-b border-slate-100 bg-slate-50/70 text-[11px] font-semibold uppercase tracking-wide text-slate-500">
             <tr>
-              <th className="px-4 py-3">Original</th>
-              <th className="px-4 py-3">Nome Sugerido / Cliente</th>
-              <th className="px-4 py-3">Categoria</th>
-              <th className="px-4 py-3">Competência</th>
-              <th className="px-4 py-3">Confiança</th>
-              <th className="px-4 py-3 text-right">Ações</th>
+              <th className="px-3 py-3">Original</th>
+              <th className="px-3 py-3">Nome Sugerido / Cliente</th>
+              <th className="px-3 py-3">Categoria</th>
+              <th className="px-3 py-3">Competência</th>
+              <th className="px-3 py-3">Confiança</th>
+              <th className="px-3 py-3 text-right">Ações</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100">
@@ -189,26 +200,21 @@ export function AuditTable({
                   key={doc.doc_id}
                   className={`transition-colors duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                     isLowConf
-                      ? "bg-amber-50/60"
+                      ? "bg-amber-50/40"
                       : doc.status === "error"
-                        ? "bg-red-50/40"
+                        ? "bg-red-50/30"
                         : doc.status === "skipped"
-                          ? "bg-slate-50/70"
+                          ? "bg-slate-50/60"
                           : "bg-white"
                   }`}
                 >
-                  <td className="max-w-[180px] px-4 py-3 align-top">
+                  <td className="px-3 py-3.5 align-top">
                     <div
                       className="truncate font-medium text-slate-800"
                       title={doc.arquivo_original}
                     >
                       {doc.arquivo_original}
                     </div>
-                    {doc.extraction_mode && (
-                      <span className="mt-1 inline-block rounded bg-slate-100 px-1.5 py-0.5 text-[10px] text-slate-600">
-                        {doc.extraction_mode === "text" ? "texto" : "multimodal"}
-                      </span>
-                    )}
                     {doc.alerta.ativo && doc.alerta.mensagem && (
                       <div className="soft-pop mt-1 flex items-start gap-1 text-[11px] text-amber-700">
                         <AlertCircle
@@ -225,18 +231,19 @@ export function AuditTable({
                     )}
                   </td>
 
-                  <td className="px-4 py-3 align-top">
+                  <td className="px-3 py-3.5 align-top">
                     {isEditing ? (
                       <div className="edit-reveal space-y-1.5">
                         <input
                           name="nome_sugerido"
                           autoComplete="off"
+                          autoFocus
                           aria-label="Nome sugerido"
                           value={draft.nome_sugerido ?? ""}
                           onChange={(e) =>
                             setDraft({ ...draft, nome_sugerido: e.target.value })
                           }
-                          className="w-full rounded border border-slate-300 px-2 py-1 text-xs outline-none transition-[border-color,box-shadow] duration-150 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
+                          className={INPUT_CLASS}
                         />
                         <input
                           name="cliente_identificado"
@@ -249,24 +256,30 @@ export function AuditTable({
                               cliente_identificado: e.target.value,
                             })
                           }
-                          className="w-full rounded border border-slate-300 px-2 py-1 text-xs outline-none transition-[border-color,box-shadow] duration-150 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
+                          className={INPUT_CLASS}
                         />
                       </div>
                     ) : isValid ? (
-                      <div>
-                        <div className="font-medium text-slate-900">
+                      <div className="min-w-0">
+                        <div
+                          className="truncate font-medium text-slate-900"
+                          title={doc.nome_sugerido ?? undefined}
+                        >
                           {doc.nome_sugerido}
                         </div>
-                        <div className="text-[11px] text-slate-500">
+                        <div
+                          className="mt-0.5 truncate text-[11px] text-slate-500"
+                          title={doc.cliente_identificado ?? undefined}
+                        >
                           {doc.cliente_identificado}
                         </div>
                       </div>
                     ) : (
-                      <span className="text-slate-400">—</span>
+                      <span className="text-slate-500">—</span>
                     )}
                   </td>
 
-                  <td className="px-4 py-3 align-top">
+                  <td className="px-3 py-3.5 align-top">
                     {isEditing ? (
                       <select
                         name="categoria"
@@ -278,7 +291,7 @@ export function AuditTable({
                             categoria: e.target.value as CategoriaDocumento,
                           })
                         }
-                        className="edit-reveal rounded border border-slate-300 bg-white px-2 py-1 text-xs outline-none transition-[border-color,box-shadow] duration-150 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
+                        className={`edit-reveal ${INPUT_CLASS} bg-white`}
                       >
                         {CATEGORIAS.map((cat) => (
                           <option key={cat} value={cat}>
@@ -287,15 +300,15 @@ export function AuditTable({
                         ))}
                       </select>
                     ) : doc.categoria ? (
-                      <span className="inline-flex rounded-full bg-indigo-50 px-2 py-0.5 font-medium text-indigo-700">
+                      <span className="inline-flex rounded-md bg-slate-100 px-2 py-0.5 font-medium text-slate-600">
                         {doc.categoria}
                       </span>
                     ) : (
-                      <span className="text-slate-400">—</span>
+                      <span className="text-slate-500">—</span>
                     )}
                   </td>
 
-                  <td className="px-4 py-3 align-top">
+                  <td className="px-3 py-3.5 align-top">
                     {isEditing ? (
                       <input
                         name="competencia"
@@ -306,7 +319,7 @@ export function AuditTable({
                         onChange={(e) =>
                           setDraft({ ...draft, competencia: e.target.value })
                         }
-                        className="edit-reveal w-24 rounded border border-slate-300 px-2 py-1 text-xs outline-none transition-[border-color,box-shadow] duration-150 placeholder:text-slate-500 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
+                        className={`edit-reveal ${INPUT_CLASS}`}
                       />
                     ) : (
                       <span className="text-slate-700">
@@ -315,14 +328,14 @@ export function AuditTable({
                     )}
                   </td>
 
-                  <td className="px-4 py-3 align-top">
+                  <td className="px-3 py-3.5 align-top">
                     {isValid && doc.confianca !== null ? (
-                      <div className="flex items-center gap-1.5">
+                      <div className="flex items-center gap-1">
                         <span
-                          className={`inline-flex rounded-full px-2 py-0.5 font-semibold tabular-nums ${
+                          className={`inline-flex rounded-md px-2 py-0.5 font-semibold tabular-nums ${
                             isLowConf
-                              ? "bg-amber-200 text-amber-900"
-                              : "bg-emerald-100 text-emerald-800"
+                              ? "bg-amber-100 text-amber-900"
+                              : "bg-emerald-50 text-emerald-700"
                           }`}
                         >
                           {doc.confianca}%
@@ -332,19 +345,19 @@ export function AuditTable({
                         )}
                       </div>
                     ) : doc.status === "error" ? (
-                      <span className="inline-flex rounded-full bg-red-100 px-2 py-0.5 font-semibold text-red-700">
+                      <span className="inline-flex rounded-md bg-red-50 px-2 py-0.5 font-semibold text-red-700">
                         Erro
                       </span>
                     ) : doc.status === "skipped" ? (
-                      <span className="inline-flex rounded-full bg-slate-200 px-2 py-0.5 font-semibold text-slate-600">
+                      <span className="inline-flex rounded-md bg-slate-100 px-2 py-0.5 font-semibold text-slate-600">
                         Ignorado
                       </span>
                     ) : (
-                      <span className="text-slate-400">Processando</span>
+                      <span className="text-slate-500">Processando</span>
                     )}
                   </td>
 
-                  <td className="px-4 py-3 text-right align-top">
+                  <td className="px-3 py-3.5 text-right align-top">
                     {isEditing ? (
                       <div className="inline-flex gap-1">
                         <button
@@ -352,7 +365,7 @@ export function AuditTable({
                           disabled={saving}
                           onClick={() => saveEdit(doc.doc_id)}
                           aria-label="Salvar edição"
-                          className="edit-reveal rounded bg-indigo-600 p-1 text-white transition-[background-color,transform,box-shadow] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-indigo-500 hover:shadow-md active:scale-[0.95] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-1 disabled:opacity-50"
+                          className="edit-reveal inline-flex h-8 w-8 items-center justify-center rounded-md bg-indigo-600 text-white transition duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-indigo-500 active:scale-[0.95] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-1 disabled:opacity-50"
                         >
                           <Check className="h-3.5 w-3.5" aria-hidden="true" />
                         </button>
@@ -363,7 +376,7 @@ export function AuditTable({
                             setEditError(null);
                           }}
                           aria-label="Cancelar edição"
-                          className="edit-reveal rounded bg-slate-200 p-1 text-slate-700 transition-[background-color,transform] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-slate-300 active:scale-[0.95] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-500 focus-visible:ring-offset-1"
+                          className="edit-reveal inline-flex h-8 w-8 items-center justify-center rounded-md bg-slate-100 text-slate-700 transition duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-slate-200 active:scale-[0.95] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-500 focus-visible:ring-offset-1"
                         >
                           <X className="h-3.5 w-3.5" aria-hidden="true" />
                         </button>
@@ -373,7 +386,7 @@ export function AuditTable({
                         type="button"
                         onClick={() => startEdit(doc)}
                         aria-label={`Editar ${doc.arquivo_original}`}
-                        className="inline-flex items-center gap-1 rounded px-2 py-1 text-slate-600 transition duration-150 hover:bg-slate-100 hover:text-indigo-700 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-1"
+                        className="inline-flex items-center gap-1 rounded-md px-2 py-1.5 text-slate-600 transition-colors duration-150 hover:bg-slate-100 hover:text-indigo-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-1"
                       >
                         <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
                         Editar
@@ -382,7 +395,7 @@ export function AuditTable({
                       <button
                         type="button"
                         onClick={() => onRetryDoc(doc.doc_id)}
-                        className="inline-flex items-center gap-1 rounded bg-red-50 px-2 py-1 font-medium text-red-700 transition duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-px hover:bg-red-100 hover:shadow-sm active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-1"
+                        className="inline-flex items-center gap-1 rounded-md bg-red-50 px-2 py-1.5 font-medium text-red-700 transition-colors duration-150 hover:bg-red-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-1"
                       >
                         <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
                         Tentar novamente
