@@ -12,10 +12,16 @@ from app.schemas import DocumentoClassificado
 class ClassifierError(Exception):
     """Erro controlado com mensagem estática segura para exibição."""
 
-    def __init__(self, user_message: str, retryable: bool = True) -> None:
+    def __init__(
+        self,
+        user_message: str,
+        retryable: bool = True,
+        fallback_allowed: bool = False,
+    ) -> None:
         super().__init__(user_message)
         self.user_message = user_message
         self.retryable = retryable
+        self.fallback_allowed = fallback_allowed
 
 
 class DocumentClassifier(Protocol):
@@ -130,6 +136,8 @@ class GeminiClassifier:
             try:
                 return await self._call_model_with_retry(contents, model)
             except ClassifierError as exc:
+                if not exc.fallback_allowed:
+                    raise
                 last_error = exc
         if last_error:
             raise last_error
@@ -162,11 +170,16 @@ class GeminiClassifier:
                 if attempt < self._max_retries:
                     await asyncio.sleep((2**attempt) + random.uniform(0.0, 0.25))
                     continue
-                raise ClassifierError(last_message, retryable=True)
+                raise ClassifierError(last_message, retryable=True, fallback_allowed=True)
             except Exception as exc:
                 code = _extract_status_code(exc)
                 quota_exhausted = "quota" in str(exc).lower() or "resource_exhausted" in str(exc).lower()
                 can_fallback = code in (400, 404) or _is_retryable_exception(exc) or quota_exhausted
+                if code == 401 or code == 403:
+                    raise ClassifierError(
+                        "Credenciais da API Gemini inválidas ou sem acesso. Verifique GEMINI_API_KEY.",
+                        retryable=False,
+                    ) from None
                 if _is_retryable_exception(exc):
                     last_message = (
                         "Limite de requisições da API Gemini atingido."
@@ -176,9 +189,11 @@ class GeminiClassifier:
                     if attempt < self._max_retries:
                         await asyncio.sleep((2**attempt) + random.uniform(0.0, 0.25))
                         continue
-                    raise ClassifierError(last_message, retryable=True)
+                    raise ClassifierError(last_message, retryable=True, fallback_allowed=True)
                 if can_fallback:
-                    raise ClassifierError("Modelo Gemini indisponivel.", retryable=True) from None
+                    raise ClassifierError(
+                        "Modelo Gemini indisponivel.", retryable=True, fallback_allowed=True
+                    ) from None
                 raise ClassifierError(
                     "Não foi possível processar o documento na API Gemini.",
                     retryable=True,
