@@ -149,6 +149,7 @@ async def _process_single_doc(
                 path,
                 settings.min_pdf_text_chars,
                 settings.max_pdf_text_chars,
+                settings.max_pdf_pages,
             )
             doc.extraction_mode = pdf_result.mode  # type: ignore[assignment]
             doc.text_hash = pdf_result.text_hash

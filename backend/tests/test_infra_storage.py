@@ -10,6 +10,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.main import create_app
+from app.services.storage import PROMPT_VERSION
 from tests.conftest import FakeClassifier, make_digital_pdf_bytes, make_settings
 
 
@@ -166,7 +167,7 @@ def test_INFRA_03_delete_preserves_composite_cache_key_referenced_by_active_batc
                 "2026-12",
                 ".pdf",
                 "gemini-3.5-flash-lite",
-                "v1",
+                PROMPT_VERSION,
                 "{}",
                 "2026-12-29T00:00:00+00:00",
             ),

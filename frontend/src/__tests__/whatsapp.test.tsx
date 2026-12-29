@@ -84,6 +84,52 @@ describe("WhatsAppCard", () => {
     );
   });
 
+  it("SEC-02 renders LLM text as text instead of interpreting it as HTML", () => {
+    const injectedText = "<img src=x onerror=alert(1)>";
+    render(
+      <WhatsAppCard
+        mensagens={[
+          {
+            cliente_identificado: "Cliente A",
+            mensagem: injectedText,
+            requer_revisao: false,
+            motivo_revisao: null,
+          },
+        ]}
+        checklists={[]}
+        telefoneWhatsApp={null}
+      />
+    );
+
+    expect(screen.getByText(injectedText)).toBeInTheDocument();
+    expect(document.querySelector('img[src="x"]')).toBeNull();
+  });
+
+  it("SEC-04 requires a human to open the wa.me link and does not send automatically", () => {
+    const fetch = vi.spyOn(globalThis, "fetch");
+    render(
+      <WhatsAppCard
+        mensagens={[
+          {
+            cliente_identificado: "Cliente A",
+            mensagem: "Olá, Cliente A!",
+            requer_revisao: false,
+            motivo_revisao: null,
+          },
+        ]}
+        checklists={[]}
+        telefoneWhatsApp="5511999998888"
+      />
+    );
+
+    expect(screen.getByRole("link", { name: /Abrir no WhatsApp Web/i })).toHaveAttribute(
+      "href",
+      "https://wa.me/5511999998888?text=Ol%C3%A1%2C%20Cliente%20A!"
+    );
+    expect(fetch).not.toHaveBeenCalled();
+    fetch.mockRestore();
+  });
+
   it("BUG-02 warns and blocks sending until the user confirms review", async () => {
     const user = userEvent.setup();
     render(

@@ -8,7 +8,7 @@ from pathlib import Path
 from fastapi.testclient import TestClient
 
 from app.main import create_app
-from app.services.storage import classification_cache_key
+from app.services.storage import PROMPT_VERSION, classification_cache_key
 from app.services.telemetry import LOG_EVENT_FIELDS, Telemetry
 from tests.conftest import FakeClassifier, make_digital_pdf_bytes, make_settings
 
@@ -58,6 +58,46 @@ def test_EVAL_04_pipeline_emits_one_allowlisted_json_event_without_pii(
     assert "SYNTHETIC_RAW_TEXT_NEVER_LOG" not in json.dumps(events[0])
     assert telemetry["documents"] == 1
     assert telemetry["by_route"]["text"]["documents"] == 1
+
+
+def test_SEC_05_pipeline_logs_neither_raw_pdf_text_nor_classification_pii(
+    tmp_path: Path,
+    caplog,
+) -> None:
+    from app.schemas import CategoriaDocumento, DocumentoClassificado
+
+    raw_pdf_marker = "RAW_PDF_TEXT_PRIVATE_MARKER"
+    client_marker = "SYNTHETIC_CLIENT_PII_MARKER"
+    classifier = FakeClassifier(
+        result=DocumentoClassificado(
+            cliente_identificado=client_marker,
+            categoria=CategoriaDocumento.NOTA_FISCAL,
+            competencia="2026-12",
+            nome_sugerido="2026-12_Client_NF.pdf",
+            confianca=95,
+            justificativa="SYNTHETIC_JUSTIFICATION_PRIVATE_MARKER",
+        )
+    )
+    app = create_app(settings=make_settings(tmp_path), classifier=classifier)
+    caplog.set_level("INFO", logger="organizador.pipeline")
+
+    with TestClient(app) as client:
+        _upload(
+            client,
+            make_digital_pdf_bytes(
+                f"{raw_pdf_marker} followed by synthetic document data."
+            ),
+        )
+        events = [
+            record.message
+            for record in caplog.records
+            if record.name == "organizador.pipeline"
+        ]
+
+    assert len(events) == 1
+    assert raw_pdf_marker not in events[0]
+    assert client_marker not in events[0]
+    assert "SYNTHETIC_JUSTIFICATION_PRIVATE_MARKER" not in events[0]
 
 
 def test_EVAL_05_telemetry_aggregates_latency_tokens_cost_and_rates() -> None:
@@ -178,20 +218,20 @@ def test_EVAL_06_cache_hit_avoids_classifier_call_and_survives_batch_delete(
 
 def test_EVAL_06_composite_cache_key_misses_for_each_versioned_input() -> None:
     base = classification_cache_key(
-        "a" * 64, "2026-12", ".pdf", "model-a", "v1"
+        "a" * 64, "2026-12", ".pdf", "model-a", PROMPT_VERSION
     )
     assert classification_cache_key(
-        "a" * 64, "2026-12", ".PDF", "model-a", "v1"
+        "a" * 64, "2026-12", ".PDF", "model-a", PROMPT_VERSION
     ) == base
     assert classification_cache_key(
-        "a" * 64, "2026-11", ".pdf", "model-a", "v1"
+        "a" * 64, "2026-11", ".pdf", "model-a", PROMPT_VERSION
     ) != base
     assert classification_cache_key(
-        "a" * 64, "2026-12", ".png", "model-a", "v1"
+        "a" * 64, "2026-12", ".png", "model-a", PROMPT_VERSION
     ) != base
     assert classification_cache_key(
-        "a" * 64, "2026-12", ".pdf", "model-b", "v1"
+        "a" * 64, "2026-12", ".pdf", "model-b", PROMPT_VERSION
     ) != base
     assert classification_cache_key(
-        "a" * 64, "2026-12", ".pdf", "model-a", "v2"
+        "a" * 64, "2026-12", ".pdf", "model-a", "v1"
     ) != base

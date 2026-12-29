@@ -38,12 +38,13 @@ def is_unsafe_archive_path(raw_path: str) -> bool:
     return False
 
 
-def sanitize_segment(value: str, fallback: str = "item") -> str:
+def sanitize_segment(value: str, fallback: str = "item", max_len: int = 120) -> str:
     cleaned = INVALID_CHARS_RE.sub("", value)
     cleaned = cleaned.replace("..", "")
     cleaned = cleaned.replace("/", "_").replace("\\", "_")
     cleaned = MULTI_SPACE_RE.sub(" ", cleaned).strip(" ._")
-    return cleaned or fallback
+    cleaned = cleaned[:max_len].rstrip(" ._")
+    return cleaned or fallback[:max_len]
 
 
 def slug_key(value: str) -> str:

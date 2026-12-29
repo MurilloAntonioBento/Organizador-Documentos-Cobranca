@@ -128,8 +128,10 @@ export function UploadDropzone({
         className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs leading-relaxed text-amber-900"
       >
         <strong className="font-semibold">Aviso de privacidade:</strong> não envie
-        documentos reais com dados sensíveis ou pessoais. O lote de exemplo usa
-        apenas dados fictícios.
+        documentos com dados pessoais ou sensíveis reais usando o Gemini Free
+        Tier. Para uso com clientes reais, use um tier pago sem retenção dos dados
+        para treinamento; essa decisão depende de validação jurídica/operacional
+        (C7). O lote de exemplo usa apenas dados fictícios.
       </p>
 
       {files.length > 0 && (

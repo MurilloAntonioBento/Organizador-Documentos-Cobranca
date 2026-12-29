@@ -30,7 +30,11 @@ def build_organized_zip(batch: BatchRecord) -> bytes:
                 folder_name.lower() in used_folder_names
                 and used_folder_names[folder_name.lower()] != client_key
             ):
-                folder_name = f"{base_folder}_{folder_counter}"
+                folder_suffix = f"_{folder_counter}"
+                folder_name = (
+                    f"{base_folder[: 120 - len(folder_suffix)].rstrip(' ._')}"
+                    f"{folder_suffix}"
+                )
                 folder_counter += 1
             used_folder_names[folder_name.lower()] = client_key
 
@@ -41,11 +45,17 @@ def build_organized_zip(batch: BatchRecord) -> bytes:
 
                 ext = (doc.extension or src_path.suffix).lower()
                 raw_target = doc.nome_sugerido or f"{doc.doc_id}{ext}"
-                sanitized_name = sanitize_segment(raw_target, fallback=f"{doc.doc_id}{ext}")
+                sanitized_name = sanitize_segment(
+                    raw_target,
+                    fallback=f"{doc.doc_id}{ext}",
+                    max_len=max(len(raw_target), len(doc.doc_id) + len(ext)),
+                )
                 if not sanitized_name.lower().endswith(ext):
                     sanitized_name = f"{sanitized_name}{ext}"
 
                 stem = sanitized_name[: -len(ext)] if ext else sanitized_name
+                stem = stem[:120].rstrip(" ._") or doc.doc_id[:120]
+                sanitized_name = f"{stem}{ext}"
                 candidate = f"{folder_name}/{sanitized_name}"
                 dup_idx = 2
                 while candidate.lower() in used_paths_lower:

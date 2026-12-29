@@ -83,7 +83,9 @@ describe("App 2-screen flow", () => {
     });
 
     const { container } = render(<App />);
-    expect(screen.getByText(/Aviso de privacidade \(LGPD\)/i)).toBeInTheDocument();
+    expect(screen.getByRole("note")).toHaveTextContent(
+      "não envie documentos com dados pessoais ou sensíveis reais usando o Gemini Free Tier"
+    );
 
     const submitBtn = screen.getByRole("button", { name: /Processar Documentos/i });
     expect(submitBtn).toBeDisabled();
@@ -179,7 +181,7 @@ describe("App 2-screen flow", () => {
 
     render(<App />);
     expect(screen.getByRole("note")).toHaveTextContent(
-      "não envie documentos reais com dados sensíveis ou pessoais"
+      "não envie documentos com dados pessoais ou sensíveis reais usando o Gemini Free Tier"
     );
     await user.click(
       screen.getByRole("button", {
@@ -192,6 +194,19 @@ describe("App 2-screen flow", () => {
       "/api/batches/demo",
       expect.objectContaining({ method: "POST" })
     );
+  });
+
+  it("SEC-05 warns against Free Tier personal data and explains TTL and immediate deletion", () => {
+    render(<App />);
+
+    expect(screen.getByRole("note")).toHaveTextContent(
+      "não envie documentos com dados pessoais ou sensíveis reais usando o Gemini Free Tier"
+    );
+    expect(screen.getByRole("note")).toHaveTextContent(
+      "tier pago sem retenção dos dados para treinamento"
+    );
+    expect(screen.getByText(/expiram automaticamente após 24 horas/i)).toBeInTheDocument();
+    expect(screen.getByText(/Apagar lote agora/)).toBeInTheDocument();
   });
 });
 

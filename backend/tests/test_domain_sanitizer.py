@@ -37,3 +37,10 @@ def test_EXP_02_sanitize_helpers_clean_reserved_chars_and_preserve_ext() -> None
     assert sanitize_client_name("Padaria Sol LTDA") == "Padaria Sol LTDA"
     assert sanitize_client_name("Cliente/Ruim") is None
     assert slug_key("Padaria São Sol — LTDA.") == "padaria-sao-sol-ltda"
+
+
+def test_SEC_02_sanitize_segment_removes_controls_and_caps_length() -> None:
+    sanitized = sanitize_segment("\x01" + ("Cliente " * 30), max_len=120)
+
+    assert len(sanitized) <= 120
+    assert all(ord(character) >= 32 for character in sanitized)
