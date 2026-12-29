@@ -30,6 +30,9 @@ jobs:
       - name: Run backend tests
         run: python -m pytest -v backend/tests
 
+      - name: Run offline evaluation gate
+        run: python -m evals.run --mode offline
+
       - name: Check Python style
         run: ruff check backend
 

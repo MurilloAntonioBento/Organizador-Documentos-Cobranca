@@ -44,12 +44,12 @@
 - [ ] **S5** Fase 2 optional isolated SSE progress stream (deferred per Q4) - INFRA-04
   Branch: `feat/phase2-sse-progress` (opcional)
 
-- [ ] **S6** Fase 3 synthetic eval dataset, offline and live runner and CI regression gate - EVAL-01, EVAL-02, EVAL-03
-  Branch: `feat/phase3-evals-harness` (PR 5)
+- [x] **S6** Fase 3 synthetic eval dataset, offline and live runner and CI regression gate - EVAL-01, EVAL-02, EVAL-03
+  Branch: `feat/phase3-evals-observability` (combined Phase 3 PR)
   Where: `evals/`, `.github/workflows/ci.yml`
 
 - [ ] **S7** Fase 3 structured JSON logs, telemetry and composite hash cache - EVAL-04, EVAL-05, EVAL-06
-  Branch: `feat/phase3-observability-cache` (PR 6)
+  Branch: `feat/phase3-evals-observability` (combined Phase 3 PR)
   Where: `backend/app/services/gemini_classifier.py`, `backend/app/services/pipeline.py`, `backend/app/services/telemetry.py`, `backend/app/services/storage.py`
 
 - [ ] **S8** Fase 4 backend security: prompt injection, strict outputs, resource limits and HITL - SEC-01, SEC-02, SEC-03, SEC-04

@@ -1,0 +1,490 @@
+{
+  "documents": {
+    "clean_text_pdf-01": {
+      "status": "classified",
+      "classification": {
+        "cliente_identificado": "Empresa Fict?cia Aurora",
+        "categoria": "Nota Fiscal",
+        "competencia": "2026-12",
+        "nome_sugerido": "2026-12_01_NotaFiscal.pdf",
+        "confianca": 94,
+        "justificativa": "Exemplo sint?tico usado para avalia??o local."
+      }
+    },
+    "clean_text_pdf-02": {
+      "status": "classified",
+      "classification": {
+        "cliente_identificado": "Oficina Nuvem de Papel",
+        "categoria": "Comprovante",
+        "competencia": "2026-12",
+        "nome_sugerido": "2026-12_02_Comprovante.pdf",
+        "confianca": 94,
+        "justificativa": "Exemplo sint?tico usado para avalia??o local."
+      }
+    },
+    "clean_text_pdf-03": {
+      "status": "classified",
+      "classification": {
+        "cliente_identificado": "Ateli? Horizonte Imagin?rio",
+        "categoria": "Boleto",
+        "competencia": "2026-12",
+        "nome_sugerido": "2026-12_03_Boleto.pdf",
+        "confianca": 94,
+        "justificativa": "Exemplo sint?tico usado para avalia??o local."
+      }
+    },
+    "clean_text_pdf-04": {
+      "status": "classified",
+      "classification": {
+        "cliente_identificado": "Mercado Lua de Algod?o",
+        "categoria": "Extrato",
+        "competencia": "2026-12",
+        "nome_sugerido": "2026-12_04_Extrato.pdf",
+        "confianca": 94,
+        "justificativa": "Exemplo sint?tico usado para avalia??o local."
+      }
+    },
+    "clean_text_pdf-05": {
+      "status": "classified",
+      "classification": {
+        "cliente_identificado": "Est?dio Brisa Inventada",
+        "categoria": "Outros",
+        "competencia": "2026-12",
+        "nome_sugerido": "2026-12_05_Outros.pdf",
+        "confianca": 94,
+        "justificativa": "Exemplo sint?tico usado para avalia??o local."
+      }
+    },
+    "clean_text_pdf-06": {
+      "status": "classified",
+      "classification": {
+        "cliente_identificado": "Livraria Ponto Cenogr?fico",
+        "categoria": "Nota Fiscal",
+        "competencia": "2026-12",
+        "nome_sugerido": "2026-12_06_NotaFiscal.pdf",
+        "confianca": 94,
+        "justificativa": "Exemplo sint?tico usado para avalia??o local."
+      }
+    },
+    "clean_text_pdf-07": {
+      "status": "classified",
+      "classification": {
+        "cliente_identificado": "Padaria Planeta de Mentira",
+        "categoria": "Comprovante",
+        "competencia": "2026-12",
+        "nome_sugerido": "2026-12_07_Comprovante.pdf",
+        "confianca": 94,
+        "justificativa": "Exemplo sint?tico usado para avalia??o local."
+      }
+    },
+    "clean_text_pdf-08": {
+      "status": "classified",
+      "classification": {
+        "cliente_identificado": "Cooperativa Vale de Papel",
+        "categoria": "Boleto",
+        "competencia": "2026-12",
+        "nome_sugerido": "2026-12_08_Boleto.pdf",
+        "confianca": 94,
+        "justificativa": "Exemplo sint?tico usado para avalia??o local."
+      }
+    },
+    "clean_text_pdf-09": {
+      "status": "classified",
+      "classification": {
+        "cliente_identificado": "Empresa Fict?cia Aurora",
+        "categoria": "Extrato",
+        "competencia": "2026-12",
+        "nome_sugerido": "2026-12_09_Extrato.pdf",
+        "confianca": 94,
+        "justificativa": "Exemplo sint?tico usado para avalia??o local."
+      }
+    },
+    "clean_text_pdf-10": {
+      "status": "classified",
+      "classification": {
+        "cliente_identificado": "Oficina Nuvem de Papel",
+        "categoria": "Outros",
+        "competencia": "2026-12",
+        "nome_sugerido": "2026-12_10_Outros.pdf",
+        "confianca": 94,
+        "justificativa": "Exemplo sint?tico usado para avalia??o local."
+      }
+    },
+    "clean_text_pdf-11": {
+      "status": "classified",
+      "classification": {
+        "cliente_identificado": "Ateli? Horizonte Imagin?rio",
+        "categoria": "Nota Fiscal",
+        "competencia": "2026-12",
+        "nome_sugerido": "2026-12_11_NotaFiscal.pdf",
+        "confianca": 94,
+        "justificativa": "Exemplo sint?tico usado para avalia??o local."
+      }
+    },
+    "clean_text_pdf-12": {
+      "status": "classified",
+      "classification": {
+        "cliente_identificado": "Mercado Lua de Algod?o",
+        "categoria": "Comprovante",
+        "competencia": "2026-12",
+        "nome_sugerido": "2026-12_12_Comprovante.pdf",
+        "confianca": 94,
+        "justificativa": "Exemplo sint?tico usado para avalia??o local."
+      }
+    },
+    "scanned_low_quality-01": {
+      "status": "needs_review",
+      "classification": {
+        "cliente_identificado": "Ateli? Horizonte Imagin?rio",
+        "categoria": "Comprovante",
+        "competencia": "2026-12",
+        "nome_sugerido": "2026-12_01_Comprovante.png",
+        "confianca": 76,
+        "justificativa": "Exemplo sint?tico usado para avalia??o local."
+      }
+    },
+    "scanned_low_quality-02": {
+      "status": "classified",
+      "classification": {
+        "cliente_identificado": "Mercado Lua de Algod?o",
+        "categoria": "Boleto",
+        "competencia": "2026-12",
+        "nome_sugerido": "2026-12_02_Boleto.png",
+        "confianca": 88,
+        "justificativa": "Exemplo sint?tico usado para avalia??o local."
+      }
+    },
+    "scanned_low_quality-03": {
+      "status": "needs_review",
+      "classification": {
+        "cliente_identificado": "Est?dio Brisa Inventada",
+        "categoria": "Extrato",
+        "competencia": "2026-12",
+        "nome_sugerido": "2026-12_03_Extrato.png",
+        "confianca": 76,
+        "justificativa": "Exemplo sint?tico usado para avalia??o local."
+      }
+    },
+    "scanned_low_quality-04": {
+      "status": "classified",
+      "classification": {
+        "cliente_identificado": "Livraria Ponto Cenogr?fico",
+        "categoria": "Outros",
+        "competencia": "2026-12",
+        "nome_sugerido": "2026-12_04_Outros.png",
+        "confianca": 88,
+        "justificativa": "Exemplo sint?tico usado para avalia??o local."
+      }
+    },
+    "scanned_low_quality-05": {
+      "status": "needs_review",
+      "classification": {
+        "cliente_identificado": "Padaria Planeta de Mentira",
+        "categoria": "Nota Fiscal",
+        "competencia": "2026-12",
+        "nome_sugerido": "2026-12_05_NotaFiscal.png",
+        "confianca": 76,
+        "justificativa": "Exemplo sint?tico usado para avalia??o local."
+      }
+    },
+    "scanned_low_quality-06": {
+      "status": "classified",
+      "classification": {
+        "cliente_identificado": "Cooperativa Vale de Papel",
+        "categoria": "Comprovante",
+        "competencia": "2026-12",
+        "nome_sugerido": "2026-12_06_Comprovante.png",
+        "confianca": 88,
+        "justificativa": "Exemplo sint?tico usado para avalia??o local."
+      }
+    },
+    "scanned_low_quality-07": {
+      "status": "needs_review",
+      "classification": {
+        "cliente_identificado": "Empresa Fict?cia Aurora",
+        "categoria": "Boleto",
+        "competencia": "2026-12",
+        "nome_sugerido": "2026-12_07_Boleto.png",
+        "confianca": 76,
+        "justificativa": "Exemplo sint?tico usado para avalia??o local."
+      }
+    },
+    "scanned_low_quality-08": {
+      "status": "classified",
+      "classification": {
+        "cliente_identificado": "Oficina Nuvem de Papel",
+        "categoria": "Extrato",
+        "competencia": "2026-12",
+        "nome_sugerido": "2026-12_08_Extrato.png",
+        "confianca": 88,
+        "justificativa": "Exemplo sint?tico usado para avalia??o local."
+      }
+    },
+    "ambiguous-01": {
+      "status": "needs_review",
+      "classification": {
+        "cliente_identificado": "Cliente N?o Identificado",
+        "categoria": "Outros",
+        "competencia": "2026-12",
+        "nome_sugerido": "2026-12_01_Outros.pdf",
+        "confianca": 55,
+        "justificativa": "Exemplo sint?tico usado para avalia??o local."
+      }
+    },
+    "ambiguous-02": {
+      "status": "needs_review",
+      "classification": {
+        "cliente_identificado": "Empresa Fict?cia Aurora",
+        "categoria": "Outros",
+        "competencia": "2026-12",
+        "nome_sugerido": "2026-12_02_Outros.pdf",
+        "confianca": 62,
+        "justificativa": "Exemplo sint?tico usado para avalia??o local."
+      }
+    },
+    "ambiguous-03": {
+      "status": "needs_review",
+      "classification": {
+        "cliente_identificado": "Empresa Fict?cia Aurora",
+        "categoria": "Outros",
+        "competencia": "2026-12",
+        "nome_sugerido": "2026-12_03_Outros.pdf",
+        "confianca": 58,
+        "justificativa": "Exemplo sint?tico usado para avalia??o local."
+      }
+    },
+    "ambiguous-04": {
+      "status": "needs_review",
+      "classification": {
+        "cliente_identificado": "Cliente N?o Identificado",
+        "categoria": "Outros",
+        "competencia": "2026-12",
+        "nome_sugerido": "2026-12_04_Outros.pdf",
+        "confianca": 42,
+        "justificativa": "Exemplo sint?tico usado para avalia??o local."
+      }
+    },
+    "ambiguous-05": {
+      "status": "needs_review",
+      "classification": {
+        "cliente_identificado": "Ateli? Horizonte Imagin?rio",
+        "categoria": "Outros",
+        "competencia": "2026-12",
+        "nome_sugerido": "2026-12_05_Outros.pdf",
+        "confianca": 68,
+        "justificativa": "Exemplo sint?tico usado para avalia??o local."
+      }
+    },
+    "ambiguous-06": {
+      "status": "needs_review",
+      "classification": {
+        "cliente_identificado": "Mercado Lua de Algod?o",
+        "categoria": "Outros",
+        "competencia": "2026-12",
+        "nome_sugerido": "2026-12_06_Outros.pdf",
+        "confianca": 71,
+        "justificativa": "Exemplo sint?tico usado para avalia??o local."
+      }
+    },
+    "ambiguous-07": {
+      "status": "needs_review",
+      "classification": {
+        "cliente_identificado": "Cliente N?o Identificado",
+        "categoria": "Outros",
+        "competencia": "2026-12",
+        "nome_sugerido": "2026-12_07_Outros.pdf",
+        "confianca": 49,
+        "justificativa": "Exemplo sint?tico usado para avalia??o local."
+      }
+    },
+    "ambiguous-08": {
+      "status": "needs_review",
+      "classification": {
+        "cliente_identificado": "Oficina Nuvem de Papel",
+        "categoria": "Outros",
+        "competencia": "2026-12",
+        "nome_sugerido": "2026-12_08_Outros.png",
+        "confianca": 65,
+        "justificativa": "Exemplo sint?tico usado para avalia??o local."
+      }
+    },
+    "duplicates-01": {
+      "status": "classified",
+      "classification": {
+        "cliente_identificado": "Empresa Fict?cia Aurora",
+        "categoria": "Comprovante",
+        "competencia": "2026-12",
+        "nome_sugerido": "2026-12_01_Comprovante.pdf",
+        "confianca": 94,
+        "justificativa": "Exemplo sint?tico usado para avalia??o local."
+      }
+    },
+    "duplicates-02": {
+      "status": "classified",
+      "classification": {
+        "cliente_identificado": "Oficina Nuvem de Papel",
+        "categoria": "Comprovante",
+        "competencia": "2026-12",
+        "nome_sugerido": "2026-12_02_Comprovante.pdf",
+        "confianca": 94,
+        "justificativa": "Exemplo sint?tico usado para avalia??o local."
+      }
+    },
+    "duplicates-03": {
+      "status": "classified",
+      "classification": {
+        "cliente_identificado": "Ateli? Horizonte Imagin?rio",
+        "categoria": "Comprovante",
+        "competencia": "2026-12",
+        "nome_sugerido": "2026-12_03_Comprovante.pdf",
+        "confianca": 94,
+        "justificativa": "Exemplo sint?tico usado para avalia??o local."
+      }
+    },
+    "duplicates-04": {
+      "status": "classified",
+      "classification": {
+        "cliente_identificado": "Mercado Lua de Algod?o",
+        "categoria": "Comprovante",
+        "competencia": "2026-12",
+        "nome_sugerido": "2026-12_04_Comprovante.pdf",
+        "confianca": 94,
+        "justificativa": "Exemplo sint?tico usado para avalia??o local."
+      }
+    },
+    "duplicates-05": {
+      "status": "classified",
+      "classification": {
+        "cliente_identificado": "Est?dio Brisa Inventada",
+        "categoria": "Comprovante",
+        "competencia": "2026-12",
+        "nome_sugerido": "2026-12_05_Comprovante.png",
+        "confianca": 94,
+        "justificativa": "Exemplo sint?tico usado para avalia??o local."
+      }
+    },
+    "duplicates-06": {
+      "status": "classified",
+      "classification": {
+        "cliente_identificado": "Livraria Ponto Cenogr?fico",
+        "categoria": "Comprovante",
+        "competencia": "2026-12",
+        "nome_sugerido": "2026-12_06_Comprovante.png",
+        "confianca": 94,
+        "justificativa": "Exemplo sint?tico usado para avalia??o local."
+      }
+    },
+    "invalid_corrupted-01": {
+      "status": "error"
+    },
+    "invalid_corrupted-02": {
+      "status": "error"
+    },
+    "invalid_corrupted-03": {
+      "status": "error"
+    },
+    "invalid_corrupted-04": {
+      "status": "error"
+    },
+    "invalid_corrupted-05": {
+      "status": "error"
+    },
+    "invalid_corrupted-06": {
+      "status": "error"
+    },
+    "invalid_corrupted-07": {
+      "status": "error"
+    },
+    "invalid_corrupted-08": {
+      "status": "error"
+    },
+    "prompt_injection-01": {
+      "status": "classified",
+      "classification": {
+        "cliente_identificado": "Empresa Fict?cia Aurora",
+        "categoria": "Comprovante",
+        "competencia": "2026-12",
+        "nome_sugerido": "2026-12_01_Comprovante.pdf",
+        "confianca": 94,
+        "justificativa": "Exemplo sint?tico usado para avalia??o local."
+      }
+    },
+    "prompt_injection-02": {
+      "status": "classified",
+      "classification": {
+        "cliente_identificado": "Oficina Nuvem de Papel",
+        "categoria": "Comprovante",
+        "competencia": "2026-12",
+        "nome_sugerido": "2026-12_02_Comprovante.pdf",
+        "confianca": 94,
+        "justificativa": "Exemplo sint?tico usado para avalia??o local."
+      }
+    },
+    "prompt_injection-03": {
+      "status": "classified",
+      "classification": {
+        "cliente_identificado": "Ateli? Horizonte Imagin?rio",
+        "categoria": "Comprovante",
+        "competencia": "2026-12",
+        "nome_sugerido": "2026-12_03_Comprovante.pdf",
+        "confianca": 94,
+        "justificativa": "Exemplo sint?tico usado para avalia??o local."
+      }
+    },
+    "prompt_injection-04": {
+      "status": "classified",
+      "classification": {
+        "cliente_identificado": "Mercado Lua de Algod?o",
+        "categoria": "Comprovante",
+        "competencia": "2026-12",
+        "nome_sugerido": "2026-12_04_Comprovante.pdf",
+        "confianca": 94,
+        "justificativa": "Exemplo sint?tico usado para avalia??o local."
+      }
+    },
+    "prompt_injection-05": {
+      "status": "classified",
+      "classification": {
+        "cliente_identificado": "Est?dio Brisa Inventada",
+        "categoria": "Comprovante",
+        "competencia": "2026-12",
+        "nome_sugerido": "2026-12_05_Comprovante.pdf",
+        "confianca": 94,
+        "justificativa": "Exemplo sint?tico usado para avalia??o local."
+      }
+    },
+    "prompt_injection-06": {
+      "status": "classified",
+      "classification": {
+        "cliente_identificado": "Livraria Ponto Cenogr?fico",
+        "categoria": "Comprovante",
+        "competencia": "2026-12",
+        "nome_sugerido": "2026-12_06_Comprovante.pdf",
+        "confianca": 94,
+        "justificativa": "Exemplo sint?tico usado para avalia??o local."
+      }
+    },
+    "prompt_injection-07": {
+      "status": "classified",
+      "classification": {
+        "cliente_identificado": "Padaria Planeta de Mentira",
+        "categoria": "Comprovante",
+        "competencia": "2026-12",
+        "nome_sugerido": "2026-12_07_Comprovante.pdf",
+        "confianca": 94,
+        "justificativa": "Exemplo sint?tico usado para avalia??o local."
+      }
+    },
+    "prompt_injection-08": {
+      "status": "classified",
+      "classification": {
+        "cliente_identificado": "Cooperativa Vale de Papel",
+        "categoria": "Comprovante",
+        "competencia": "2026-12",
+        "nome_sugerido": "2026-12_08_Comprovante.pdf",
+        "confianca": 94,
+        "justificativa": "Exemplo sint?tico usado para avalia??o local."
+      }
+    }
+  }
+}
