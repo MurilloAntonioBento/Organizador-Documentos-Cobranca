@@ -48,7 +48,7 @@
   Branch: `feat/phase3-evals-observability` (combined Phase 3 PR)
   Where: `evals/`, `.github/workflows/ci.yml`
 
-- [ ] **S7** Fase 3 structured JSON logs, telemetry and composite hash cache - EVAL-04, EVAL-05, EVAL-06
+- [x] **S7** Fase 3 structured JSON logs, telemetry and composite hash cache - EVAL-04, EVAL-05, EVAL-06
   Branch: `feat/phase3-evals-observability` (combined Phase 3 PR)
   Where: `backend/app/services/gemini_classifier.py`, `backend/app/services/pipeline.py`, `backend/app/services/telemetry.py`, `backend/app/services/storage.py`
 

@@ -155,7 +155,7 @@ def test_INFRA_03_delete_preserves_composite_cache_key_referenced_by_active_batc
         ).fetchone()[0] == cache_key
         connection.execute(
             """
-            INSERT INTO classification_cache (
+            INSERT OR REPLACE INTO classification_cache (
                 cache_key, sha256, competencia_referencia, extension,
                 model_id, prompt_version, result_json, created_at
             ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)

@@ -29,3 +29,13 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
         run: python -m evals.run --mode live
+
+      - name: Save live report and baseline
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: docflow-live-eval-results
+          path: |
+            evals/reports/latest.md
+            evals/baseline.json
+          if-no-files-found: warn

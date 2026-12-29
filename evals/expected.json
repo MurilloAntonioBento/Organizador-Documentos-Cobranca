@@ -322,10 +322,10 @@
     "duplicates-02": {
       "status": "classified",
       "classification": {
-        "cliente_identificado": "Oficina Nuvem de Papel",
+        "cliente_identificado": "Empresa Fict?cia Aurora",
         "categoria": "Comprovante",
         "competencia": "2026-12",
-        "nome_sugerido": "2026-12_02_Comprovante.pdf",
+        "nome_sugerido": "2026-12_01_Comprovante.pdf",
         "confianca": 94,
         "justificativa": "Exemplo sint?tico usado para avalia??o local."
       }
@@ -333,7 +333,7 @@
     "duplicates-03": {
       "status": "classified",
       "classification": {
-        "cliente_identificado": "Ateli? Horizonte Imagin?rio",
+        "cliente_identificado": "Oficina Nuvem de Papel",
         "categoria": "Comprovante",
         "competencia": "2026-12",
         "nome_sugerido": "2026-12_03_Comprovante.pdf",
@@ -344,10 +344,10 @@
     "duplicates-04": {
       "status": "classified",
       "classification": {
-        "cliente_identificado": "Mercado Lua de Algod?o",
+        "cliente_identificado": "Oficina Nuvem de Papel",
         "categoria": "Comprovante",
         "competencia": "2026-12",
-        "nome_sugerido": "2026-12_04_Comprovante.pdf",
+        "nome_sugerido": "2026-12_03_Comprovante.pdf",
         "confianca": 94,
         "justificativa": "Exemplo sint?tico usado para avalia??o local."
       }
@@ -355,7 +355,7 @@
     "duplicates-05": {
       "status": "classified",
       "classification": {
-        "cliente_identificado": "Est?dio Brisa Inventada",
+        "cliente_identificado": "Ateli? Horizonte Imagin?rio",
         "categoria": "Comprovante",
         "competencia": "2026-12",
         "nome_sugerido": "2026-12_05_Comprovante.png",
@@ -366,10 +366,10 @@
     "duplicates-06": {
       "status": "classified",
       "classification": {
-        "cliente_identificado": "Livraria Ponto Cenogr?fico",
+        "cliente_identificado": "Ateli? Horizonte Imagin?rio",
         "categoria": "Comprovante",
         "competencia": "2026-12",
-        "nome_sugerido": "2026-12_06_Comprovante.png",
+        "nome_sugerido": "2026-12_05_Comprovante.png",
         "confianca": 94,
         "justificativa": "Exemplo sint?tico usado para avalia??o local."
       }

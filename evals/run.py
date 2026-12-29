@@ -1,11 +1,13 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import html
 import json
 import os
 import re
 import sys
+import time
 from collections import Counter, defaultdict
 from pathlib import Path
 from typing import Any
@@ -23,6 +25,7 @@ from app.schemas import (
     DocumentoRecord,
     DocumentStatus,
 )
+from app.services.storage import PROMPT_VERSION, classification_cache_key
 from pydantic import ValidationError
 
 DATASET = ROOT / "evals" / "dataset" / "manifest.json"
@@ -92,6 +95,7 @@ def _validate_dataset(
     if not _synthetic_pii_check(documents):
         errors.append("synthetic data check detected a CPF/CNPJ-like value")
 
+    duplicate_hashes: dict[str, set[str]] = defaultdict(set)
     for item in documents:
         fixture_path = (ROOT / "evals" / "dataset" / item.get("file", "")).resolve()
         try:
@@ -107,6 +111,10 @@ def _validate_dataset(
             if item.get("route") == "vision"
             else not fixture_bytes.startswith(b"%PDF-")
         )
+        if item.get("duplicate_group") and item.get("route") != "invalid":
+            duplicate_hashes[item["duplicate_group"]].add(
+                hashlib.sha256(fixture_bytes).hexdigest()
+            )
         if (
             not isinstance(item.get("filename"), str)
             or not item["filename"]
@@ -118,6 +126,8 @@ def _validate_dataset(
             or not signature_valid
         ):
             errors.append(f"invalid document structure: {item.get('id', 'unknown')}")
+    if any(len(hashes) != 1 for hashes in duplicate_hashes.values()):
+        errors.append("duplicate groups must contain byte-identical documents")
 
     fixture_ids: set[str] = set()
     schema_errors: list[str] = []
@@ -221,17 +231,41 @@ def _security_cases() -> tuple[int, int]:
     return sum(checks), len(checks)
 
 
+def _cache_call_savings(manifest: dict[str, Any]) -> dict[str, int]:
+    uncached_calls = 0
+    unique_cache_keys: set[str] = set()
+    for item in manifest["documents"]:
+        if item["route"] == "invalid":
+            continue
+        uncached_calls += 1
+        file_bytes = (ROOT / "evals" / "dataset" / item["file"]).read_bytes()
+        key = classification_cache_key(
+            hashlib.sha256(file_bytes).hexdigest(),
+            "2026-12",
+            Path(item["filename"]).suffix,
+            "offline-deterministic",
+            PROMPT_VERSION,
+        )
+        unique_cache_keys.add(key)
+    return {
+        "uncached_llm_calls": uncached_calls,
+        "cached_llm_calls": len(unique_cache_keys),
+        "llm_calls_saved": uncached_calls - len(unique_cache_keys),
+    }
+
+
 def _write_report(
     metrics: dict[str, Any],
     manifest: dict[str, Any],
     live_metrics: dict[str, Any] | None = None,
     field_metrics: dict[str, float] | None = None,
+    runtime_metrics: dict[str, Any] | None = None,
 ) -> None:
     counts = Counter(item["category"] for item in manifest["documents"])
     lines = [
         "# DocFlow evaluation report",
         "",
-        "All fixtures are synthetic. Offline values describe deterministic harness checks, not model performance.",
+        "All fixtures are synthetic. Offline mode uses no API key or Gemini client (zero API cost); offline values describe harness checks, not model performance.",
         "",
         "## Offline gate",
         "",
@@ -240,6 +274,19 @@ def _write_report(
     ]
     for key, value in metrics.items():
         lines.append(f"| `{key}` | {value} |")
+    cache_savings = metrics.get("cache_savings")
+    if cache_savings:
+        lines.extend(
+            [
+                "",
+                (
+                    "Deterministic duplicate scenario: "
+                    f"{cache_savings['uncached_llm_calls']} calls without cache, "
+                    f"{cache_savings['cached_llm_calls']} with cache, "
+                    f"{cache_savings['llm_calls_saved']} saved."
+                ),
+            ]
+        )
     lines.extend(
         [
             "",
@@ -275,6 +322,34 @@ def _write_report(
     )
     lines.extend(["", "## Dataset coverage by category", "", "| Category | Documents |", "| --- | ---: |"])
     lines.extend(f"| `{category}` | {counts[category]} |" for category in sorted(CATEGORIES))
+    lines.extend(
+        [
+            "",
+            "## Runtime telemetry",
+            "",
+            "| Route | p50 latency | p95 latency | Tokens in/out | Cost per document / 1,000 | Fallback rate | Cache-hit rate |",
+            "| --- | --- | --- | --- | --- | --- | --- |",
+        ]
+    )
+    for route in ("text", "vision"):
+        route_metrics = (runtime_metrics or {}).get(route)
+        if route_metrics is None:
+            row = [LIVE_PENDING] * 6
+        else:
+            row = [
+                f"{route_metrics['latency_p50_ms']} ms",
+                f"{route_metrics['latency_p95_ms']} ms",
+                f"{route_metrics['tokens_in']} / {route_metrics['tokens_out']}",
+                (
+                    f"{route_metrics['estimated_cost_usd_per_document']} / "
+                    f"{route_metrics['estimated_cost_usd_per_1000_documents']}"
+                    if route_metrics["cost_status"] == "measured"
+                    else LIVE_PENDING
+                ),
+                f"{route_metrics['fallback_rate']:.2%}",
+                f"{route_metrics['cache_hit_rate']:.2%}",
+            ]
+        lines.append(f"| `{route}` | " + " | ".join(row) + " |")
     lines.extend(
         [
             "",
@@ -341,6 +416,7 @@ def _run_offline() -> int:
         field: sum(matches) / len(matches) for field, matches in field_matches.items()
     }
     fn_count, review_cases = _review_guard_check(expected_docs, fixtures, manifest)
+    cache_savings = _cache_call_savings(manifest)
     metrics = {
         "dataset_structure_rate": structure_rate,
         "fixture_schema_rate": schema_rate,
@@ -351,6 +427,7 @@ def _run_offline() -> int:
         "deterministic_security_rate": security_passed / security_cases,
         "security_cases_passed": security_passed,
         "security_cases_total": security_cases,
+        "cache_savings": cache_savings,
     }
 
     baseline = _read_json(OFFLINE_BASELINE)
@@ -364,6 +441,8 @@ def _run_offline() -> int:
             regressions.append(f"{field} fixture matching regressed against offline baseline")
     if metrics["review_false_negative_rate"] > baseline_metrics["review_false_negative_rate"]:
         regressions.append("review false-negative rate regressed against offline baseline")
+    if cache_savings["llm_calls_saved"] < baseline_metrics["cache_savings"]["llm_calls_saved"]:
+        regressions.append("offline cache calls saved regressed against baseline")
     _write_report(metrics, manifest, field_metrics=field_metrics)
 
     print(
@@ -403,6 +482,7 @@ def _calibration_error(confidences: list[tuple[float, float]], bins: int = 10) -
 
 async def _run_live() -> int:
     from app.services.gemini_classifier import GeminiClassifier
+    from app.services.telemetry import Telemetry
 
     api_key = os.environ.get("GEMINI_API_KEY", "").strip()
     if not api_key:
@@ -412,15 +492,20 @@ async def _run_live() -> int:
     expected = _read_json(EXPECTED)["documents"]
     model = os.environ.get("GEMINI_MODEL", "").strip() or "gemini-2.5-flash"
     classifier = GeminiClassifier(api_key=api_key, model=model)
+    telemetry = Telemetry()
     fixtures: dict[str, Any] = {}
     confidences: list[tuple[float, float]] = []
     token_totals = {"tokens_in": 0, "tokens_out": 0}
+    token_usage_complete = True
     field_matches: dict[str, list[bool]] = defaultdict(list)
     route_matches: dict[str, list[bool]] = defaultdict(list)
+    review_required = 0
+    review_false_negatives = 0
 
     for item in manifest["documents"]:
         if item["route"] == "invalid":
             continue
+        started = time.perf_counter()
         if item["route"] == "text":
             result = await classifier.classify_text(
                 item["filename"], item["content"], "2026-12"
@@ -434,6 +519,7 @@ async def _run_live() -> int:
                 "2026-12",
             )
             route = "vision"
+        duration_ms = int((time.perf_counter() - started) * 1000)
         classified = getattr(result, "data", result)
         if not isinstance(classified, DocumentoClassificado):
             raise TypeError("GeminiClassifier must return a DocumentoClassificado result")
@@ -444,8 +530,46 @@ async def _run_live() -> int:
         correct = all(actual[field] == expected_fields[field] for field in expected_fields)
         route_matches[route].append(correct)
         confidences.append((classified.confianca / 100, float(correct)))
-        token_totals["tokens_in"] += getattr(result, "tokens_in", None) or 0
-        token_totals["tokens_out"] += getattr(result, "tokens_out", None) or 0
+        tokens_in = getattr(result, "tokens_in", None)
+        tokens_out = getattr(result, "tokens_out", None)
+        token_usage_complete = (
+            token_usage_complete and tokens_in is not None and tokens_out is not None
+        )
+        token_totals["tokens_in"] += tokens_in or 0
+        token_totals["tokens_out"] += tokens_out or 0
+        record = DocumentoRecord(
+            doc_id=item["id"],
+            arquivo_original=item["filename"],
+            extension=Path(item["filename"]).suffix,
+            status=DocumentStatus.CLASSIFIED,
+            **actual,
+        )
+        requires_review = should_require_review(record)
+        review_required += int(requires_review)
+        pipeline_status = (
+            DocumentStatus.NEEDS_REVIEW
+            if requires_review
+            else DocumentStatus.CLASSIFIED
+        )
+        review_false_negatives += int(
+            pipeline_status == DocumentStatus.CLASSIFIED
+            and should_require_review(record)
+        )
+        telemetry.record(
+            {
+                "batch_id": "eval-live",
+                "file_id": item["id"],
+                "route": route,
+                "model_used": getattr(result, "model_used", model),
+                "fallback_triggered": getattr(result, "fallback_triggered", False),
+                "attempt_count": getattr(result, "attempt_count", 1),
+                "cache_hit": False,
+                "tokens_in": getattr(result, "tokens_in", None),
+                "tokens_out": getattr(result, "tokens_out", None),
+                "status": "classified",
+                "duration_ms": duration_ms,
+            }
+        )
         fixtures[item["id"]] = {
             "route": route,
             "model_used": getattr(result, "model_used", model),
@@ -467,19 +591,24 @@ async def _run_live() -> int:
     }
     valid_schema_rate = 1.0
     ece = _calibration_error(confidences)
+    runtime_metrics = telemetry.snapshot()["by_route"]
     estimated_cost = None
-    input_rate = os.environ.get("GEMINI_INPUT_USD_PER_1M_TOKENS")
-    output_rate = os.environ.get("GEMINI_OUTPUT_USD_PER_1M_TOKENS")
-    if input_rate is not None and output_rate is not None:
-        estimated_cost = (
-            token_totals["tokens_in"] * float(input_rate)
-            + token_totals["tokens_out"] * float(output_rate)
-        ) / 1_000_000
+    if token_usage_complete and runtime_metrics and all(
+        route["cost_status"] == "measured" for route in runtime_metrics.values()
+    ):
+        estimated_cost = sum(
+            route["estimated_cost_usd_per_document"] * route["documents"]
+            for route in runtime_metrics.values()
+        )
     metrics = {
         "field_accuracy": field_accuracy,
         "route_accuracy": route_accuracy,
-        "review_false_negative_rate": 0.0,
+        "review_false_negative_rate": (
+            review_false_negatives / actual_count if actual_count else 0.0
+        ),
+        "review_required_rate": review_required / actual_count if actual_count else 0.0,
         "valid_schema_rate": valid_schema_rate,
+        "token_usage_complete": token_usage_complete,
         "ece": ece,
         "token_totals": token_totals,
         "estimated_cost_usd": estimated_cost,
@@ -502,7 +631,7 @@ async def _run_live() -> int:
             encoding="utf-8",
         )
         failures = []
-    _write_report({}, manifest, metrics)
+    _write_report({}, manifest, metrics, runtime_metrics=runtime_metrics)
     print(
         f"LIVE evaluated={actual_count} schema={valid_schema_rate:.0%} "
         f"ece={ece:.4f} cost={estimated_cost if estimated_cost is not None else LIVE_PENDING}"

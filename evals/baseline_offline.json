@@ -11,6 +11,11 @@
       "nome_sugerido": 1.0,
       "confianca": 1.0,
       "justificativa": 1.0
+    },
+    "cache_savings": {
+      "uncached_llm_calls": 42,
+      "cached_llm_calls": 39,
+      "llm_calls_saved": 3
     }
   }
 }

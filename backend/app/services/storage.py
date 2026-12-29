@@ -11,7 +11,7 @@ import time
 from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Callable, Iterator
+from typing import Any, Callable, Iterator
 
 from app.domain.presets import list_presets
 from app.schemas import BatchRecord
@@ -66,6 +66,34 @@ class BatchStore:
             await self.delete_batch(batch_id)
             return None
         return batch
+
+    async def get_classification_cache(
+        self, cache_key: str
+    ) -> dict[str, Any] | None:
+        await self._ensure_initialized()
+        return await asyncio.to_thread(self._read_classification_cache, cache_key)
+
+    async def save_classification_cache(
+        self,
+        *,
+        cache_key: str,
+        sha256: str,
+        competencia_referencia: str,
+        extension: str,
+        model_id: str,
+        result: dict[str, Any],
+    ) -> None:
+        await self._ensure_initialized()
+        async with self._lock:
+            await asyncio.to_thread(
+                self._write_classification_cache,
+                cache_key,
+                sha256,
+                competencia_referencia,
+                extension,
+                model_id,
+                result,
+            )
 
     async def update_batch(
         self,
@@ -241,6 +269,48 @@ class BatchStore:
                 (ip_hash, day_utc),
             )
         return True
+
+    def _read_classification_cache(
+        self, cache_key: str
+    ) -> dict[str, Any] | None:
+        with self._connection() as connection:
+            row = connection.execute(
+                "SELECT result_json FROM classification_cache WHERE cache_key = ?",
+                (cache_key,),
+            ).fetchone()
+        return json.loads(row["result_json"]) if row is not None else None
+
+    def _write_classification_cache(
+        self,
+        cache_key: str,
+        sha256: str,
+        competencia_referencia: str,
+        extension: str,
+        model_id: str,
+        result: dict[str, Any],
+    ) -> None:
+        with self._connection() as connection:
+            connection.execute(
+                """
+                INSERT INTO classification_cache (
+                    cache_key, sha256, competencia_referencia, extension,
+                    model_id, prompt_version, result_json, created_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                ON CONFLICT(cache_key) DO UPDATE SET
+                    result_json=excluded.result_json,
+                    created_at=excluded.created_at
+                """,
+                (
+                    cache_key,
+                    sha256,
+                    competencia_referencia,
+                    extension.lower(),
+                    model_id,
+                    PROMPT_VERSION,
+                    json.dumps(result, ensure_ascii=False),
+                    datetime.now(timezone.utc).isoformat(),
+                ),
+            )
 
     def _purge_stale_rate_limits(self) -> None:
         day_utc = datetime.now(timezone.utc).date().isoformat()

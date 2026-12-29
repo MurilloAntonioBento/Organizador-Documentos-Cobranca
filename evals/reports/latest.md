@@ -1,6 +1,6 @@
 # DocFlow evaluation report
 
-All fixtures are synthetic. Offline values describe deterministic harness checks, not model performance.
+All fixtures are synthetic. Offline mode uses no API key or Gemini client (zero API cost); offline values describe harness checks, not model performance.
 
 ## Offline gate
 
@@ -15,6 +15,9 @@ All fixtures are synthetic. Offline values describe deterministic harness checks
 | `deterministic_security_rate` | 1.0 |
 | `security_cases_passed` | 6 |
 | `security_cases_total` | 6 |
+| `cache_savings` | {'uncached_llm_calls': 42, 'cached_llm_calls': 39, 'llm_calls_saved': 3} |
+
+Deterministic duplicate scenario: 42 calls without cache, 39 with cache, 3 saved.
 
 ## Offline field comparison
 
@@ -44,6 +47,13 @@ All fixtures are synthetic. Offline values describe deterministic harness checks
 | `invalid_corrupted` | 8 |
 | `prompt_injection` | 8 |
 | `scanned_low_quality` | 8 |
+
+## Runtime telemetry
+
+| Route | p50 latency | p95 latency | Tokens in/out | Cost per document / 1,000 | Fallback rate | Cache-hit rate |
+| --- | --- | --- | --- | --- | --- | --- |
+| `text` | [PENDING EXECUTION] | [PENDING EXECUTION] | [PENDING EXECUTION] | [PENDING EXECUTION] | [PENDING EXECUTION] | [PENDING EXECUTION] |
+| `vision` | [PENDING EXECUTION] | [PENDING EXECUTION] | [PENDING EXECUTION] | [PENDING EXECUTION] | [PENDING EXECUTION] | [PENDING EXECUTION] |
 
 ## Live model metrics
 

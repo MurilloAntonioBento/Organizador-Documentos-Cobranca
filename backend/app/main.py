@@ -13,6 +13,7 @@ from app.api.routes import router as api_router
 from app.config import Settings, get_settings
 from app.services.gemini_classifier import DocumentClassifier
 from app.services.storage import BatchStore
+from app.services.telemetry import Telemetry
 
 
 def create_app(
@@ -40,6 +41,7 @@ def create_app(
     )
     app.state.settings = app_settings
     app.state.store = store
+    app.state.telemetry = Telemetry()
     app.state.classifier = classifier
     configured_rate_limit_secret = app_settings.rate_limit_secret.get_secret_value()
     app.state.rate_limit_secret = (
