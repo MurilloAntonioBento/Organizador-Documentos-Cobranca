@@ -18,7 +18,7 @@ O MVP do **Organizador de Documentos e Cobrança** (`DocFlow Cobrança`) já ope
 - [ ] **G2 (Fase 2)**: Permitir subir todo o stack com `docker compose up --build`, persistir lotes/itens/presets/correções em SQLite (volume Docker), reconciliar exclusões entre banco e disco sem deixar cache referenciado, e oferecer demo pública de 1 clique com custo zero de API.
 - [ ] **G3 (Fase 3)**: Medir qualidade e custo de forma reprodutível via `evals/` 100% sintético (40–60 documentos), cache SHA-256, logs JSON sem PII e gate de regressão offline no CI. (Métricas finais: `[PENDING EXECUTION]`.)
 - [ ] **G4 (Fase 4)**: Endurecer o pipeline contra *prompt injection*, saídas inseguras e abuso de recursos, mantendo honestidade técnica (pipeline com *Structured Outputs*, não agente autônomo) e barreira *Human-in-the-Loop* para WhatsApp.
-- [ ] **G5 (Fase 5)**: Publicar `README.md` de engenharia em inglês (com `README.pt-BR.md`), ADRs curtos em `docs/decisions/` e roteiro de piloto real (`[HUMAN-ONLY]`).
+- [ ] **G5 (Fase 5)**: Publicar `README.md` de engenharia em português, com espelho em inglês (`README.en.md`), ADRs curtos em `docs/decisions/` e roteiro de piloto real (`[HUMAN-ONLY]`).
 
 ## Out of Scope
 
@@ -165,7 +165,7 @@ Todas as decisões `Q1`–`Q7` foram respondidas pelo usuário em 2026-12-29 e r
 
 ---
 
-### P3: Fase 5 — README de engenharia (inglês), ADRs e validação com usuários reais
+### P3: Fase 5 — README de engenharia (português, com espelho em inglês), ADRs e validação com usuários reais
 
 **User Story**: Como recrutador, engenheiro ou escritório parceiro, quero entender o projeto em 5 segundos em inglês, consultar as decisões de arquitetura e seguir um roteiro claro de piloto real sem promessas não verificadas.
 
@@ -173,11 +173,11 @@ Todas as decisões `Q1`–`Q7` foram respondidas pelo usuário em 2026-12-29 e r
 
 **Acceptance Criteria**:
 
-1. **DOCS-01** The root `README.md` SHALL be written in English under the short name **DocFlow** (moving the current Portuguese README to `README.pt-BR.md` linked at the top) with a 1-sentence pitch, CI badges, demo link, clean GIF/screenshot, Mermaid architecture diagram, `evals/` results table (with `[PENDING EXECUTION]` until actually run), trade-offs/decisions, known limitations, security summary, and 1-command `docker compose up --build` quickstart.
+1. **DOCS-01** O `README.md` raiz SHALL ser escrito em português sob o nome curto **DocFlow**, com um espelho em inglês em `README.en.md` e links entre ambos no topo. Deve incluir uma apresentação de uma frase, badges de CI, link da demo, screenshots, diagrama de arquitetura Mermaid, tabela de resultados de `evals/` (com `[PENDING EXECUTION]` até execução real), decisões e trade-offs, limitações conhecidas, resumo de segurança e quickstart com `docker compose up --build`.
 2. **DOCS-02** The repository SHALL include 3 concise ADRs in English under `docs/decisions/` reusing `.specs/` context (deterministic rules outside LLM, Structured Outputs pipeline vs autonomous agent, SQLite persistence & SHA-256 cache strategy).
 3. **DOCS-03** The repository SHALL include a draft pilot playbook in `docs/pilot-playbook.md` (`[AGENT]`) for the `[HUMAN-ONLY]` free 2-week validation with 1–2 local offices using protected data, paid API tier without training, and parent/guardian assistance for terms/contracts, stating explicitly that pilot metrics enter the README only if measured in reality.
 
-**Independent Test**: Revisar links relativos entre `README.md`, `README.pt-BR.md`, `docs/decisions/` e `docs/pilot-playbook.md`, confirmando zero métricas fabricadas.
+**Independent Test**: Revisar links relativos entre `README.md`, `README.en.md`, `docs/decisions/` e `docs/pilot-playbook.md`, confirmando zero métricas fabricadas.
 
 ---
 
@@ -241,7 +241,7 @@ Todas as decisões `Q1`–`Q7` foram respondidas pelo usuário em 2026-12-29 e r
 | Barreira *Human-in-the-Loop* e honestidade técnica na doc | SEC-04 | Fase 4 / PR-7 | `[AGENT]` | Não é agente autônomo |
 | Aviso Free Tier na UI/docs + redação em logs + TTL | SEC-05 | Fase 4 / PR-7 | `[AGENT]` | Proteções técnicas no app |
 | Decisão operacional/jurídica LGPD e tier pago p/ clientes reais | SEC-05 | Fase 5 / Pré-piloto | `[HUMAN-ONLY]` | Governança fora do código |
-| `README.md` em inglês (`DocFlow`) + `README.pt-BR.md` | DOCS-01 | Fase 5 / PR-8 | `[AGENT]` | Sem métricas inventadas |
+| `README.md` em português (`DocFlow`) + `README.en.md` | DOCS-01 | Fase 5 / PR-8 | `[AGENT]` | Sem métricas inventadas |
 | 3 ADRs em inglês em `docs/decisions/` | DOCS-02 | Fase 5 / PR-8 | `[AGENT]` | Reaproveita `.specs/` |
 | Draft `docs/pilot-playbook.md` | DOCS-03 | Fase 5 / PR-8 | `[AGENT]` | Roteiro em Markdown |
 | Piloto gratuito 2 semanas (1–2 escritórios + assistência dos pais) | DOCS-03 | Fase 5 / Pós PR-8 | `[HUMAN-ONLY]` | Contratos, termos e execução presencial |

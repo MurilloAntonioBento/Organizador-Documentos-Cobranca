@@ -60,9 +60,9 @@
   Branch: `feat/phase4-security-lgpd` (PR 7, combined with S8)
   Where: `frontend/src/components/UploadDropzone.tsx`, `frontend/src/components/ConfigPanel.tsx`, `README.md`
 
-- [x] **S9** Fase 5 English README, ADRs and pilot/showcase drafts - DOCS-01, DOCS-02, DOCS-03, XCT-05
+- [x] **S9** Fase 5 Portuguese README with English mirror, ADRs and pilot/showcase drafts - DOCS-01, DOCS-02, DOCS-03, XCT-05
   Branch: `docs/phase5-engineering-docs` (PR 8)
-  Where: `README.md`, `README.pt-BR.md`, `docs/decisions/`, `docs/pilot-playbook.md`, `docs/showcase-checklist.md`
+  Where: `README.md`, `README.en.md`, `docs/decisions/`, `docs/pilot-playbook.md`, `docs/showcase-checklist.md`
 
 - [x] **S13** Fase 5 release governance and changelog - XCT-01
   Branch: `chore/phase5-releases` (PR 8b)

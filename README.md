@@ -1,23 +1,23 @@
-> [Documentação em português](README.pt-BR.md)
+> [Leia em inglês](README.en.md)
 
 # DocFlow
 
-DocFlow is a document-triage pipeline that classifies billing files, applies deterministic review rules, and prepares organized exports for human approval.
+O DocFlow é um pipeline de triagem documental que classifica arquivos de cobrança, aplica regras determinísticas de revisão e prepara exportações organizadas para aprovação humana.
 
 [![CI](https://github.com/MurilloAntonioBento/Organizador-Documentos-Cobranca/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/MurilloAntonioBento/Organizador-Documentos-Cobranca/actions/workflows/ci.yml)
 
-**Demo:** [PENDING DEPLOY — C4]
+**Demo:** [PENDENTE DE DEPLOY — C4]
 
-## Screenshots
+## Capturas de tela
 
-The repository includes these current screenshots; no GIF or video is checked in.
+O repositório inclui estas capturas atuais; nenhum GIF ou vídeo está versionado.
 
-| Upload and setup | Audit and review |
+| Envio e configuração | Auditoria e revisão |
 | --- | --- |
-| ![DocFlow upload screen on desktop](docs/principalPC.png) | ![DocFlow audit screen on desktop](docs/organizadoPC.png) |
-| ![DocFlow upload screen on mobile](docs/principalCelular.png) | ![DocFlow audit screen on mobile](docs/organizadoCelular.png) |
+| ![Tela de envio do DocFlow em desktop](docs/principalPC.png) | ![Tela de auditoria do DocFlow em desktop](docs/organizadoPC.png) |
+| ![Tela de envio do DocFlow em celular](docs/principalCelular.png) | ![Tela de auditoria do DocFlow em celular](docs/organizadoCelular.png) |
 
-## Architecture
+## Arquitetura
 
 ```mermaid
 flowchart LR
@@ -38,62 +38,62 @@ flowchart LR
     OUT --> HITL[Human opens wa.me link]
 ```
 
-The model extracts document metadata through a fixed schema. Deterministic backend rules handle validation, duplicate and competence checks, review state, and WhatsApp message preparation. WhatsApp messages are never sent automatically.
+O modelo extrai os metadados dos documentos usando um schema fixo. Regras determinísticas no back-end cuidam da validação, de duplicidades e competências, do estado de revisão e da preparação de mensagens para WhatsApp. As mensagens nunca são enviadas automaticamente.
 
-## Evaluation results
+## Resultados das avaliações
 
-Offline results below come from the checked-in offline baseline and report. Offline checks use synthetic fixtures and do not measure live model quality.
+Os resultados offline abaixo vêm da baseline e do relatório versionados. As verificações offline usam fixtures sintéticas e não medem a qualidade do modelo em produção.
 
-| Offline check | Result |
+| Verificação offline | Resultado |
 | --- | ---: |
-| Dataset structure | 100% |
-| Fixture schema validity | 100% |
-| Deterministic review false-negative rate | 0% (48/48 review cases passed) |
-| Deterministic security cases | 100% (6/6 passed) |
-| Fixture field match (`cliente_identificado`, `categoria`, `competencia`, `nome_sugerido`, `confianca`, `justificativa`) | 100% each |
-| Offline duplicate-cache scenario | 3 calls saved (42 uncached vs. 39 cached); deterministic harness result, not production savings |
+| Estrutura do conjunto de dados | 100% |
+| Validade do schema das fixtures | 100% |
+| Taxa de falsos negativos de revisão determinística | 0% (48/48 casos de revisão aprovados) |
+| Casos determinísticos de segurança | 100% (6/6 aprovados) |
+| Correspondência de campos das fixtures (`cliente_identificado`, `categoria`, `competencia`, `nome_sugerido`, `confianca`, `justificativa`) | 100% cada |
+| Cenário offline de cache de duplicidades | 3 chamadas economizadas (42 sem cache vs. 39 com cache); resultado do harness determinístico, não uma economia em produção |
 
-No live baseline exists yet. Live metrics remain **[PENDING EXECUTION]** until an authorized live evaluation is run.
+Ainda não existe uma baseline live. As métricas live permanecem **[PENDING EXECUTION]** até a execução de uma avaliação live autorizada.
 
-| Live metric | Result |
+| Métrica live | Resultado |
 | --- | --- |
-| Field accuracy | [PENDING EXECUTION] |
-| Confidence calibration | [PENDING EXECUTION] |
-| Valid schema rate | [PENDING EXECUTION] |
-| Latency, token use, estimated cost, fallback rate, and cache-hit rate | [PENDING EXECUTION] |
+| Precisão dos campos | [PENDING EXECUTION] |
+| Calibração de confiança | [PENDING EXECUTION] |
+| Taxa de schema válido | [PENDING EXECUTION] |
+| Latência, uso de tokens, custo estimado, taxa de fallback e taxa de acerto do cache | [PENDING EXECUTION] |
 
-## Decisions and trade-offs
+## Decisões e trade-offs
 
-- [ADR 0001: Keep deterministic rules outside the LLM](docs/decisions/0001-deterministic-rules-outside-llm.md)
-- [ADR 0002: Use a Structured Outputs pipeline, not an autonomous agent](docs/decisions/0002-structured-outputs-pipeline-over-autonomous-agent.md)
-- [ADR 0003: Use SQLite persistence and a composite SHA-256 cache](docs/decisions/0003-sqlite-persistence-and-composite-sha256-cache.md)
+- [ADR 0001: Manter regras determinísticas fora do LLM](docs/decisions/0001-deterministic-rules-outside-llm.md)
+- [ADR 0002: Usar pipeline com Structured Outputs, não um agente autônomo](docs/decisions/0002-structured-outputs-pipeline-over-autonomous-agent.md)
+- [ADR 0003: Usar persistência SQLite e cache composto SHA-256](docs/decisions/0003-sqlite-persistence-and-composite-sha256-cache.md)
 
-This design keeps business rules testable and fixed-flow, while SQLite and a single Docker volume keep deployment simple. It trades distributed scaling and multi-tenant identity features for a small, auditable stack.
+Essa arquitetura mantém as regras de negócio testáveis e o fluxo fixo, enquanto SQLite e um único volume Docker simplificam a implantação. Em contrapartida, abre mão de escalabilidade distribuída e de recursos de identidade multi-tenant para manter uma stack pequena e auditável.
 
-## Security and privacy
+## Segurança e privacidade
 
-DocFlow is a pipeline using Gemini **Structured Outputs**, not an autonomous agent. ZIP ingestion applies path and resource checks; extracted content is treated as untrusted input; deterministic guards decide when a document needs human review. The application prepares a `wa.me` link only after a person chooses to open it and does not send messages.
+O DocFlow é um pipeline que usa **Structured Outputs** do Gemini, não um agente autônomo. A ingestão de ZIP aplica verificações de caminhos e recursos; o conteúdo extraído é tratado como entrada não confiável; e as proteções determinísticas indicam quando um documento precisa de revisão humana. A aplicação só prepara um link `wa.me` após uma pessoa escolher abri-lo e não envia mensagens.
 
-Do not process real client data with the Gemini Free Tier. Real-client use requires a paid API tier configured without data retention for training, plus the outstanding legal and operational approval tracked as **C7**. The eval dataset and demo fixtures are synthetic.
+Não processe dados reais de clientes com o Gemini Free Tier. O uso com clientes reais exige um tier pago de API configurado sem retenção de dados para treinamento, além das aprovações jurídicas e operacionais ainda pendentes, registradas como **C7**. O conjunto de evals e as fixtures da demo contêm apenas dados sintéticos.
 
-## Known limitations
+## Limitações conhecidas
 
-- The public demo is not deployed; C4 remains pending.
-- Live model and runtime metrics have not been measured.
-- To space live eval requests on the Gemini Free Tier, set `GEMINI_API_KEY` and run `python -m evals.run --mode live --delay-seconds 4` (or set `EVAL_LIVE_DELAY_SECONDS=4`).
-- The application has no multi-tenant authentication or enterprise RBAC.
-- Progress uses polling; SSE was deferred.
-- SQLite persistence is designed for the current single-application deployment, not a distributed database cluster.
-- A human must review documents and initiate any WhatsApp interaction.
+- A demo pública ainda não está implantada; C4 continua pendente.
+- Métricas do modelo live e do runtime ainda não foram medidas.
+- Para espaçar requisições dos evals live no Gemini Free Tier, configure `GEMINI_API_KEY` e execute `python -m evals.run --mode live --delay-seconds 4` (ou defina `EVAL_LIVE_DELAY_SECONDS=4`).
+- A aplicação não tem autenticação multi-tenant nem RBAC empresarial.
+- O progresso é atualizado por polling; SSE foi adiado.
+- A persistência SQLite foi projetada para a implantação atual de aplicação única, não para um cluster de banco de dados distribuído.
+- Uma pessoa deve revisar os documentos e iniciar qualquer interação pelo WhatsApp.
 
-## Quickstart
+## Início rápido
 
-With Docker Compose installed, start the stack with one command:
+Com o Docker Compose instalado, inicie a stack com um comando:
 
 ```bash
 docker compose up --build
 ```
 
-Open [http://localhost:8080](http://localhost:8080). The compose deployment provides the local application and its synthetic demo flow.
+Abra [http://localhost:8080](http://localhost:8080). A implantação com Compose fornece a aplicação local e seu fluxo de demonstração sintético.
 
-The `.specs/` directory preserves the project's spec-driven development history.
+O diretório `.specs/` preserva o histórico de desenvolvimento spec-driven do projeto.
