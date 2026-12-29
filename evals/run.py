@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import argparse
+import asyncio
 import hashlib
 import html
 import json
@@ -480,7 +481,7 @@ def _calibration_error(confidences: list[tuple[float, float]], bins: int = 10) -
     return error
 
 
-async def _run_live() -> int:
+async def _run_live(delay_seconds: float = 0.0) -> int:
     from app.services.gemini_classifier import GeminiClassifier
     from app.services.telemetry import Telemetry
 
@@ -502,9 +503,10 @@ async def _run_live() -> int:
     review_required = 0
     review_false_negatives = 0
 
-    for item in manifest["documents"]:
-        if item["route"] == "invalid":
-            continue
+    classifiable_items = [
+        item for item in manifest["documents"] if item["route"] != "invalid"
+    ]
+    for item_index, item in enumerate(classifiable_items):
         started = time.perf_counter()
         if item["route"] == "text":
             result = await classifier.classify_text(
@@ -577,6 +579,8 @@ async def _run_live() -> int:
             "fallback_triggered": getattr(result, "fallback_triggered", False),
             **actual,
         }
+        if delay_seconds > 0 and item_index < len(classifiable_items) - 1:
+            await asyncio.sleep(delay_seconds)
 
     actual_count = len(fixtures)
     field_accuracy = {
@@ -647,11 +651,15 @@ async def _run_live() -> int:
 def main() -> int:
     parser = argparse.ArgumentParser(description="Run DocFlow synthetic evaluations.")
     parser.add_argument("--mode", choices=("offline", "live"), default="offline")
-    mode = parser.parse_args().mode
-    if mode == "live":
-        import asyncio
-
-        return asyncio.run(_run_live())
+    parser.add_argument(
+        "--delay-seconds",
+        type=float,
+        default=os.environ.get("EVAL_LIVE_DELAY_SECONDS", "0.0"),
+        help="Pause between live classifier requests (default: 0.0 seconds).",
+    )
+    args = parser.parse_args()
+    if args.mode == "live":
+        return asyncio.run(_run_live(args.delay_seconds))
     return _run_offline()
 
 

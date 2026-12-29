@@ -80,6 +80,7 @@ Do not process real client data with the Gemini Free Tier. Real-client use requi
 
 - The public demo is not deployed; C4 remains pending.
 - Live model and runtime metrics have not been measured.
+- To space live eval requests on the Gemini Free Tier, set `GEMINI_API_KEY` and run `python -m evals.run --mode live --delay-seconds 4` (or set `EVAL_LIVE_DELAY_SECONDS=4`).
 - The application has no multi-tenant authentication or enterprise RBAC.
 - Progress uses polling; SSE was deferred.
 - SQLite persistence is designed for the current single-application deployment, not a distributed database cluster.
