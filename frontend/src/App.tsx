@@ -2,9 +2,11 @@ import { useEffect, useState } from "react";
 import { AlertCircle, Loader2, RefreshCw } from "lucide-react";
 import {
   createBatch,
+  deleteBatch,
   fetchBatch,
   fetchPresets,
   getDownloadUrl,
+  loadDemoBatch,
   retryDocumento,
   updateDocumento,
 } from "./api/client";
@@ -96,6 +98,21 @@ export function App() {
     }
   }
 
+  async function handleLoadDemo() {
+    if (isProcessing) return;
+    setError(null);
+    setSubmitting(true);
+    try {
+      const demo = await loadDemoBatch();
+      setBatch(demo);
+      setFiles([]);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Não foi possível carregar a demonstração.");
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
   async function handleSaveEdit(docId: string, payload: UpdateDocumentoPayload) {
     if (!batch) return;
     setError(null);
@@ -118,6 +135,21 @@ export function App() {
     }
   }
 
+  async function handleDeleteBatch() {
+    if (!batch || isProcessing) return;
+    if (!window.confirm("Apagar lote agora? Os arquivos e resultados serão removidos.")) {
+      return;
+    }
+    setError(null);
+    try {
+      await deleteBatch(batch.batch_id);
+      setBatch(null);
+      setFiles([]);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Não foi possível apagar o lote.");
+    }
+  }
+
   const showDashboard = batch !== null && batch.status !== "processing";
   const hasValidDocs =
     batch?.documentos.some(
@@ -135,6 +167,8 @@ export function App() {
 
       <SiteHeader
         hasBatch={batch !== null}
+        deleteDisabled={isProcessing}
+        onDeleteBatch={() => void handleDeleteBatch()}
         onNewBatch={() => {
           setBatch(null);
           setFiles([]);
@@ -163,6 +197,7 @@ export function App() {
               <UploadDropzone
                 files={files}
                 onFilesChange={setFiles}
+                onLoadDemo={() => void handleLoadDemo()}
                 disabled={isProcessing}
               />
 

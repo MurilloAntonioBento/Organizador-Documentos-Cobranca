@@ -94,6 +94,7 @@ class DocumentoRecord(DocumentoResponse):
     mime_type: Optional[str] = None
     extension: str = ""
     text_hash: Optional[str] = None
+    cache_key: Optional[str] = None
 
 
 class PresetChecklist(BaseModel):

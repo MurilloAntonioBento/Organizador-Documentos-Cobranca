@@ -4,6 +4,7 @@ import { FolderOpen, FileArchive, Trash2, Upload } from "lucide-react";
 interface UploadDropzoneProps {
   files: File[];
   onFilesChange: (files: File[]) => void;
+  onLoadDemo: () => void;
   disabled?: boolean;
 }
 
@@ -15,6 +16,7 @@ function getFileKey(file: File): string {
 export function UploadDropzone({
   files,
   onFilesChange,
+  onLoadDemo,
   disabled = false,
 }: UploadDropzoneProps) {
   const [dragging, setDragging] = useState(false);
@@ -110,7 +112,25 @@ export function UploadDropzone({
             e.target.value = "";
           }}
         />
+
+        <button
+          type="button"
+          disabled={disabled}
+          onClick={onLoadDemo}
+          className="mt-4 inline-flex min-h-11 items-center justify-center rounded-lg border border-indigo-200 bg-indigo-50 px-4 py-2 text-xs font-semibold text-indigo-800 transition duration-150 hover:border-indigo-300 hover:bg-indigo-100 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50"
+        >
+          Testar com lote de exemplo (dados fictícios)
+        </button>
       </div>
+
+      <p
+        role="note"
+        className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs leading-relaxed text-amber-900"
+      >
+        <strong className="font-semibold">Aviso de privacidade:</strong> não envie
+        documentos reais com dados sensíveis ou pessoais. O lote de exemplo usa
+        apenas dados fictícios.
+      </p>
 
       {files.length > 0 && (
         <div className="soft-pop rounded-xl border border-slate-200 bg-white">

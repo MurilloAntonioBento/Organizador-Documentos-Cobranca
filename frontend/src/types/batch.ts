@@ -96,10 +96,10 @@ export interface BatchResponse {
 }
 
 export interface UpdateDocumentoPayload {
-  nome_sugerido?: string;
-  categoria?: CategoriaDocumento;
-  cliente_identificado?: string;
-  competencia?: string;
+  nome_sugerido?: string | null;
+  categoria?: CategoriaDocumento | null;
+  cliente_identificado?: string | null;
+  competencia?: string | null;
 }
 
 export interface HealthResponse {

@@ -129,6 +129,70 @@ describe("App 2-screen flow", () => {
     });
     expect(screen.getByText("nf.pdf")).toBeInTheDocument();
   });
+
+  it("INFRA-03 removes the active batch through the Apagar lote agora action", async () => {
+    const user = userEvent.setup();
+    const confirm = vi.spyOn(window, "confirm").mockReturnValue(true);
+    const fetch = vi.spyOn(globalThis, "fetch").mockImplementation(async (input, init) => {
+      const url = String(input);
+      if (url.includes("/api/presets")) {
+        return new Response(JSON.stringify(PRESETS), { status: 200 });
+      }
+      if (url.endsWith("/api/batches/b-1") && init?.method === "DELETE") {
+        return new Response(null, { status: 204 });
+      }
+      if (url === "/api/batches" && init?.method === "POST") {
+        return new Response(JSON.stringify(COMPLETED_BATCH), { status: 202 });
+      }
+      return new Response("not found", { status: 404 });
+    });
+
+    const { container } = render(<App />);
+    const fileInput = container.querySelector('input[type="file"][accept]') as HTMLInputElement;
+    await user.upload(fileInput, new File(["%PDF-1.4 test"], "nf.pdf", { type: "application/pdf" }));
+    await user.click(screen.getByRole("button", { name: /Processar Documentos/i }));
+    await screen.findByText("Total de Arquivos Processados");
+    await user.click(screen.getByRole("button", { name: "Apagar lote agora" }));
+
+    await waitFor(() => {
+      expect(screen.getByText(/Organize documentos de clientes/i)).toBeInTheDocument();
+    });
+    expect(confirm).toHaveBeenCalledOnce();
+    expect(fetch).toHaveBeenCalledWith(
+      "/api/batches/b-1",
+      expect.objectContaining({ method: "DELETE" })
+    );
+  });
+
+  it("INFRA-05 loads the synthetic demo without selecting or uploading files", async () => {
+    const user = userEvent.setup();
+    const fetch = vi.spyOn(globalThis, "fetch").mockImplementation(async (input, init) => {
+      const url = String(input);
+      if (url.includes("/api/presets")) {
+        return new Response(JSON.stringify(PRESETS), { status: 200 });
+      }
+      if (url === "/api/batches/demo" && init?.method === "POST") {
+        return new Response(JSON.stringify(COMPLETED_BATCH), { status: 200 });
+      }
+      return new Response("not found", { status: 404 });
+    });
+
+    render(<App />);
+    expect(screen.getByRole("note")).toHaveTextContent(
+      "não envie documentos reais com dados sensíveis ou pessoais"
+    );
+    await user.click(
+      screen.getByRole("button", {
+        name: "Testar com lote de exemplo (dados fictícios)",
+      })
+    );
+
+    expect(await screen.findByText("Total de Arquivos Processados")).toBeInTheDocument();
+    expect(fetch).toHaveBeenCalledWith(
+      "/api/batches/demo",
+      expect.objectContaining({ method: "POST" })
+    );
+  });
 });
 
 it("mostra o prefixo +55 com bandeira fora do input de WhatsApp", () => {

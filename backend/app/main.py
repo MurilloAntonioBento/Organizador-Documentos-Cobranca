@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import logging
+import secrets
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
@@ -23,6 +24,8 @@ def create_app(
     store = BatchStore(
         base_dir=app_settings.temp_storage_dir,
         ttl_seconds=app_settings.batch_ttl_seconds,
+        sqlite_db_path=app_settings.sqlite_db_path,
+        model_id=app_settings.gemini_model,
     )
 
     @asynccontextmanager
@@ -38,6 +41,12 @@ def create_app(
     app.state.settings = app_settings
     app.state.store = store
     app.state.classifier = classifier
+    configured_rate_limit_secret = app_settings.rate_limit_secret.get_secret_value()
+    app.state.rate_limit_secret = (
+        configured_rate_limit_secret.encode("utf-8")
+        if configured_rate_limit_secret
+        else secrets.token_bytes(32)
+    )
 
     app.add_middleware(
         CORSMiddleware,

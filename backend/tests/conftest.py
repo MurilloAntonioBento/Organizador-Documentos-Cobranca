@@ -31,6 +31,7 @@ def make_settings(tmp_path: Path, api_key: str = "test-gemini-key") -> Settings:
         gemini_model="gemini-3.5-flash-lite",
         cors_origins="http://localhost:5173",
         temp_storage_dir=tmp_path / "batches",
+        sqlite_db_path=tmp_path / "docflow.db",
         batch_ttl_seconds=86400,
     )
 

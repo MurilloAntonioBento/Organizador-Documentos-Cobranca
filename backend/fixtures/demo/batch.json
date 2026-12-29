@@ -1,0 +1,73 @@
+{
+  "status": "completed",
+  "preset_id": "simples_nacional",
+  "competencia_referencia": "2026-01",
+  "telefone_whatsapp": null,
+  "progresso": {
+    "total": 1,
+    "concluidos": 1
+  },
+  "metricas": {
+    "total_arquivos_processados": 1,
+    "pendencias_encontradas": 2,
+    "tempo_economizado_minutos": 2
+  },
+  "documentos": [
+    {
+      "doc_id": "demo-doc-1",
+      "arquivo_original": "nota_ficticia.pdf",
+      "sha256": null,
+      "extraction_mode": "text",
+      "status": "classified",
+      "cliente_identificado": "Empresa Fictícia Aurora Ltda",
+      "categoria": "Nota Fiscal",
+      "competencia": "2026-01",
+      "nome_sugerido": "2026-01_EmpresaFicticiaAurora_NotaFiscal.pdf",
+      "confianca": 99,
+      "justificativa": "Resultado sintético gravado para demonstração; sem uso de IA.",
+      "alerta": {
+        "ativo": false,
+        "tipos": [],
+        "mensagem": null
+      },
+      "retryable": false,
+      "erro_motivo": null,
+      "stored_path": null,
+      "mime_type": "application/pdf",
+      "extension": ".pdf",
+      "text_hash": null,
+      "cache_key": null
+    }
+  ],
+  "checklists": [
+    {
+      "cliente_identificado": "Empresa Fictícia Aurora Ltda",
+      "itens": [
+        {
+          "categoria": "Nota Fiscal",
+          "status": "OK",
+          "quantidade": 1
+        },
+        {
+          "categoria": "Extrato",
+          "status": "Pendente",
+          "quantidade": 0
+        },
+        {
+          "categoria": "Comprovante",
+          "status": "Pendente",
+          "quantidade": 0
+        }
+      ],
+      "pendencias": ["Extrato", "Comprovante"]
+    }
+  ],
+  "mensagens_whatsapp": [
+    {
+      "cliente_identificado": "Empresa Fictícia Aurora Ltda",
+      "mensagem": "Olá, Empresa Fictícia Aurora Ltda! ⏳ Extrato, Comprovante",
+      "requer_revisao": false,
+      "motivo_revisao": null
+    }
+  ]
+}
