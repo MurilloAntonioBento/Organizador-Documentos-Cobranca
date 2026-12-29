@@ -6,7 +6,7 @@ O DocFlow é um pipeline de triagem documental que classifica arquivos de cobran
 
 [![CI](https://github.com/MurilloAntonioBento/Organizador-Documentos-Cobranca/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/MurilloAntonioBento/Organizador-Documentos-Cobranca/actions/workflows/ci.yml)
 
-**Demo:** [PENDENTE DE DEPLOY — C4]
+**Demo (interface):** https://organizador-documentos-cobranca.vercel.app/ — backend não publicado na nuvem (execução completa via `docker compose up --build`).
 
 ## Capturas de tela
 
