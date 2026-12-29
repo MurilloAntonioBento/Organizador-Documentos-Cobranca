@@ -19,9 +19,9 @@
 - **Status**: active
 
 ### AD-003
-- **Decision**: Parametrizar o modelo Gemini via variável de ambiente `GEMINI_MODEL` com padrão `gemini-3.5-flash-lite` (sujeito à confirmação Q1 do usuário devido à depreciação de `gemini-2.5-flash` em 2026-12-01).
+- **Decision**: Parametrizar o modelo Gemini via variável de ambiente `GEMINI_MODEL` com padrão `gemini-3.5-flash-lite`, conforme ID selecionado pelo usuário; a validação na documentação oficial (C2) permanece pendente.
 - **Reason**: Evita acoplamento fixo a um modelo depreciado e permite trocar o modelo sem alterar código.
-- **Trade-off**: Requer confirmação explícita do usuário antes da implementação para alinhar com a documentação atual do Google AI.
+- **Trade-off**: A confirmação na documentação oficial do Google AI continua obrigatória antes da release (C2).
 - **Scope**: `backend/app/config.py` e `backend/app/services/gemini_classifier.py`.
 - **Date**: 2026-12-24
 - **Status**: active

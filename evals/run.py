@@ -490,7 +490,7 @@ async def _run_live() -> int:
         return 2
     manifest = _read_json(DATASET)
     expected = _read_json(EXPECTED)["documents"]
-    model = os.environ.get("GEMINI_MODEL", "").strip() or "gemini-2.5-flash"
+    model = os.environ.get("GEMINI_MODEL", "").strip() or "gemini-3.5-flash-lite"
     classifier = GeminiClassifier(api_key=api_key, model=model)
     telemetry = Telemetry()
     fixtures: dict[str, Any] = {}

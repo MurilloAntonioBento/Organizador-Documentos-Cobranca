@@ -60,11 +60,11 @@ Explicitamente excluído para evitar *scope creep* e *over-engineering*:
 | GitHub Actions executa `pytest` em Python 3.13 e `vitest` + `vite build` em Node 20 | test | Workflow ativo em `.github/workflows/ci.yml`. |
 | Remote Git configurado sem `.env` rastreado no índice nem no histórico | production | Verificado em 2026-12-29: `git ls-files .env backend/.env` e `git log --all --full-history --stat -- .env backend/.env frontend/.env` retornaram vazios. |
 | Função `basic_recompute_batch` é código morto sem referências externas | production | Verificado em 2026-12-29: `git grep -n "basic_recompute_batch"` retornou apenas `backend/app/services/pipeline.py:50`. |
-| Validação de disponibilidade oficial do modelo `GEMINI_MODEL` (`gemini-2.5-flash` vs `gemini-3.5-flash-lite`) na documentação do Google AI | doc | `[PENDING VERIFICATION — HUMAN-ONLY]` (ver Q6 em `## Answers`; nenhuma alteração de modelo em produção será feita até confirmação oficial do usuário). |
+| Validação de disponibilidade oficial do modelo selecionado para `GEMINI_MODEL` (`gemini-3.5-flash-lite`) na documentação do Google AI | doc | `[PENDING VERIFICATION — HUMAN-ONLY]` (ver Q6 em `## Answers`; os valores ativos foram padronizados pelo ID selecionado pelo usuário, e a confirmação oficial continua necessária antes da release). |
 
 ## Assumptions & Open Questions
 
-Todas as decisões `Q1`–`Q7` foram respondidas pelo usuário em 2026-12-29 e registradas verbatim em `## Answers`. Os itens externos/manuais remanescentes (`Get-FileHash`, verificação oficial de `GEMINI_MODEL`, escolha de provedor Docker na Fase 2, prints/GIF, Secret Scanning, piloto e vitrine) estão rastreados como gates `[HUMAN-ONLY]` explícitos nos critérios e em `tasks.md`.
+Todas as decisões `Q1`–`Q7` foram respondidas pelo usuário em 2026-12-29 e registradas verbatim em `## Answers`. Os itens externos/manuais remanescentes (verificação oficial de `GEMINI_MODEL`, escolha de provedor Docker na Fase 2, prints/GIF, Secret Scanning, piloto e vitrine) estão rastreados como gates `[HUMAN-ONLY]` explícitos nos critérios e em `tasks.md`; C1 foi concluído.
 
 | Assumption / decision | Chosen default | Rationale | Confirmed? |
 | --- | --- | --- | --- |

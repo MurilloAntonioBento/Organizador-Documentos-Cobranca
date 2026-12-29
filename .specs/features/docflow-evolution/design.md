@@ -8,7 +8,7 @@
 
 ## Architecture Overview
 
-A evolução preserva integralmente as decisões ativas em `.specs/STATE.md` (`AD-001` FastAPI + React/Vite, `AD-002` regras determinísticas centralizadas em `backend/app/domain/`, `AD-003` `GEMINI_MODEL` parametrizado por ambiente — ID padrão pendente de confirmação oficial Q6).
+A evolução preserva integralmente as decisões ativas em `.specs/STATE.md` (`AD-001` FastAPI + React/Vite, `AD-002` regras determinísticas centralizadas em `backend/app/domain/`, `AD-003` `GEMINI_MODEL` parametrizado por ambiente com padrão `gemini-3.5-flash-lite`; a confirmação oficial Q6 continua pendente antes da release).
 
 O **DocFlow** permanece um **pipeline de classificação determinístico + Structured Outputs**, não um agente autônomo. A IA extrai metadados sob schema Pydantic rígido e delimitadores de dado não confiável; regras de negócio, cache SHA-256, auditoria, alertas, exportação `.zip` e montagem de texto para WhatsApp permanecem determinísticos e testáveis no back-end.
 
@@ -161,7 +161,7 @@ flowchart LR
 | Concern | Location (file:line) | Impact | Mitigation |
 | --- | --- | --- | --- |
 | Função morta `basic_recompute_batch` com referência indefinida a `get_preset` | `backend/app/services/pipeline.py:50` | Erro em lint/typecheck (`ruff`/`mypy`) e confusão de leitura | Confirmada zero referências via `git grep`; remoção na Fase 1 (`HYG-06`). |
-| Divergência de `GEMINI_MODEL` em 6 arquivos | `config.py:17`, `.env.example:5`, `gemini_classifier.py:79`, `conftest.py:30`, `README.md:65`, `STATE.md:22` | Erro `404` ou depreciação ao rodar | Mantido como verificação `[HUMAN-ONLY]` Q6 antes da release; padronizar os 6 arquivos em PR-1b após confirmação. |
+| Confirmação oficial de `GEMINI_MODEL` | `config.py`, `.env.example`, `gemini_classifier.py`, `conftest.py`, `.specs/STATE.md` | Erro `404` ou depreciação ao rodar | PR-1b padroniza os valores pelo ID selecionado pelo usuário; manter C2 `[HUMAN-ONLY]` pendente até confirmação na documentação oficial antes da release. |
 | `env_file=".env"` relativo ao `cwd` | `backend/app/config.py:11` | Carrega `.env` errado dependendo de onde `uvicorn` é executado | Resolver via `Path(__file__)` (`HYG-02`). |
 | `DocumentoClassificado` sem `max_length` em `cliente_identificado` e `nome_sugerido` | `backend/app/schemas.py:49-60` | Saída gigante/quebra de layout ou colisão de path no SO | Adicionar limites explícitos (`SEC-01`) e truncamento seguro em `zip_exporter.py`. |
 | Texto extraído interpolado diretamente no prompt | `backend/app/services/gemini_classifier.py:107-113` | Vulnerável a *prompt injection* indireto | Delimitadores `<untrusted_document_text>` + casos adversariais em `evals/`. |
