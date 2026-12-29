@@ -1,13 +1,20 @@
 import { useEffect, useRef, useState } from "react";
-import { FileCheck2, Plus } from "lucide-react";
+import { FileCheck2, Plus, Trash2 } from "lucide-react";
 import { scrollToTop } from "../lib/scrollToTop";
 
 interface SiteHeaderProps {
   hasBatch: boolean;
   onNewBatch: () => void;
+  onDeleteBatch: () => void;
+  deleteDisabled?: boolean;
 }
 
-export function SiteHeader({ hasBatch, onNewBatch }: SiteHeaderProps) {
+export function SiteHeader({
+  hasBatch,
+  onNewBatch,
+  onDeleteBatch,
+  deleteDisabled = false,
+}: SiteHeaderProps) {
   const [hidden, setHidden] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const headerRef = useRef<HTMLElement>(null);
@@ -92,14 +99,27 @@ export function SiteHeader({ hasBatch, onNewBatch }: SiteHeaderProps) {
         </a>
 
         {hasBatch && (
-          <button
-            type="button"
-            onClick={onNewBatch}
-            className="inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-sm transition duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-slate-400 hover:bg-slate-50 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2"
-          >
-            <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-            Novo Lote
-          </button>
+          <div className="flex shrink-0 items-center gap-2">
+            <button
+              type="button"
+              onClick={onDeleteBatch}
+              disabled={deleteDisabled}
+              aria-label="Apagar lote agora"
+              title="Apagar lote agora"
+              className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-lg border border-red-200 bg-white px-3 py-2 text-xs font-semibold text-red-700 shadow-sm transition duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-red-300 hover:bg-red-50 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50"
+            >
+              <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+              <span className="hidden sm:inline">Apagar lote agora</span>
+            </button>
+            <button
+              type="button"
+              onClick={onNewBatch}
+              className="inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-sm transition duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-slate-400 hover:bg-slate-50 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2"
+            >
+              <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+              Novo Lote
+            </button>
+          </div>
         )}
       </div>
     </header>

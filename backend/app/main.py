@@ -23,6 +23,8 @@ def create_app(
     store = BatchStore(
         base_dir=app_settings.temp_storage_dir,
         ttl_seconds=app_settings.batch_ttl_seconds,
+        sqlite_db_path=app_settings.sqlite_db_path,
+        model_id=app_settings.gemini_model,
     )
 
     @asynccontextmanager

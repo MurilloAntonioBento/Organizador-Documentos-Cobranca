@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import tempfile
 from pathlib import Path
-from pathlib import Path
 
 from pydantic import SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -20,6 +19,7 @@ class Settings(BaseSettings):
     gemini_fallback_models: list[str] = ["gemini-2.5-flash-lite", "gemini-2.0-flash"]
     cors_origins: str = "http://localhost:5173"
     temp_storage_dir: Path = Path(tempfile.gettempdir()) / "organizador_batches"
+    sqlite_db_path: Path = Path(tempfile.gettempdir()) / "organizador_batches" / "docflow.db"
     batch_ttl_seconds: int = 86400
 
     max_request_bytes: int = 120 * 1024 * 1024

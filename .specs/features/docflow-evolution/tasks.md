@@ -1,14 +1,16 @@
 # DocFlow Cobrança Evolution Tasks
 
-**Slice gate**: `pytest -v backend/tests && npm --prefix frontend test -- --run --reporter=verbose`
-**Run backend**: `pytest -v backend/tests`
+**Approved**: 2026-12-29 - user: "Você é um Engenheiro de Software Sênior implementando a **Fase 2 completa** (`S3` + `S4` + `S11`) do projeto **DocFlow Cobrança**, seguindo rigorosamente `.specs/features/docflow-evolution/`."
+
+**Slice gate**: `python -m pytest -v backend/tests && npm --prefix frontend test -- --run --reporter=verbose`
+**Run backend**: `python -m pytest -v backend/tests`
 **Run frontend**: `npm --prefix frontend test -- --run --reporter=verbose`
 **Build activation**:
 - S1-S2: `pytest -v backend/tests; npm --prefix frontend test -- --run --reporter=verbose`
 - S3-S4/S11: backend/frontend tests + `npm --prefix frontend run typecheck; npm --prefix frontend run build; docker compose build`
 - S6-S7: adiciona `python -m evals.run --mode offline` e as ferramentas de regressão da Fase 3
 - S8/S12-S13: matriz completa abaixo a partir da conclusão de `INFRA-07` e do gate da Fase 3
-**Build**: `pytest -v backend/tests; npm --prefix frontend test -- --run --reporter=verbose; npm --prefix frontend run typecheck; npm --prefix frontend run build; ruff check backend; mypy backend/app; docker compose build; python scripts/check_openapi_types.py; python -m evals.run --mode offline`
+**Build**: `python -m pytest -v backend/tests; npm --prefix frontend test -- --run --reporter=verbose; npm --prefix frontend run typecheck; npm --prefix frontend run build; ruff check backend; mypy backend/app; docker compose build; python scripts/check_openapi_types.py; pip-audit -r backend/requirements.txt; npm --prefix frontend audit`
 
 > Organizado por PR/branch independente (Fase 1 → Fase 5) para execução incremental (incluindo implementação da Fase 1 em outra ferramenta). Nenhum código de produção foi alterado ainda.
 
@@ -27,16 +29,16 @@
   Branch: `fix/phase1-review-and-ui` (PR 2, combined with S2)
   Where: `frontend/src/components/AuditTable.tsx`, `frontend/src/components/WhatsAppCard.tsx`, `frontend/src/types/batch.ts`, `frontend/src/index.css`
 
-- [ ] **S3** Fase 2 Docker Compose packaging, SQLite persistence and reconciled batch deletion - INFRA-01, INFRA-02, INFRA-03
-  Branch: `feat/phase2-docker-persistence` (PR 3)
+- [x] **S3** Fase 2 Docker Compose packaging, SQLite persistence and reconciled batch deletion - INFRA-01, INFRA-02, INFRA-03
+  Branch: `feat/phase2-infra-demo-ci` (combined Phase 2 PR)
   Where: `backend/Dockerfile`, `frontend/Dockerfile`, `docker-compose.yml`, `backend/app/config.py`, `backend/app/services/storage.py`
 
 - [ ] **S4** Fase 2 demo and IP rate limit - INFRA-05, INFRA-06
-  Branch: `feat/phase2-demo-rate-limit` (PR 4)
+  Branch: `feat/phase2-infra-demo-ci` (combined Phase 2 PR)
   Where: `backend/app/api/routes.py`, `backend/fixtures/demo/`, `backend/app/config.py`, `frontend/src/components/UploadDropzone.tsx`
 
 - [ ] **S11** Fase 2 full CI, supply chain and OpenAPI contract - INFRA-07, XCT-02, XCT-03
-  Branch: `ci/phase2-ci-contracts` (PR 4b)
+  Branch: `feat/phase2-infra-demo-ci` (combined Phase 2 PR)
   Where: `.github/workflows/ci.yml`, `.github/dependabot.yml`, `backend/requirements.txt`, `backend/pyproject.toml`, `frontend/package.json`
 
 - [ ] **S5** Fase 2 optional isolated SSE progress stream (deferred per Q4) - INFRA-04
@@ -74,11 +76,12 @@
 **Run BUG-03**: `pytest -v backend/tests/test_api_pipeline_and_audit.py -k "BUG-03"`
 **Run UI-01**: `npm --prefix frontend test -- --run --reporter=verbose -t "UI-01"`
 **Run UI-02**: `npm --prefix frontend test -- --run --reporter=verbose -t "UI-02"`
-**Run INFRA-01-INFRA-03**: `pytest -v backend/tests/test_api_pipeline_and_audit.py backend/tests/test_security_and_health.py -k "INFRA-01 or INFRA-02 or INFRA-03"; docker compose build`
-**Run INFRA-03**: `pytest -v backend/tests/test_api_pipeline_and_audit.py -k "INFRA-03"`
-**Run INFRA-05**: `pytest -v backend/tests/test_api_ingestion.py -k "INFRA-05"`
-**Run INFRA-06**: `pytest -v backend/tests/test_security_and_health.py -k "INFRA-06"`
-**Run INFRA-07-XCT-03**: `pytest -v backend/tests; npm --prefix frontend test -- --run --reporter=verbose; ruff check backend; mypy backend/app; npm --prefix frontend run typecheck; docker compose build; python scripts/check_openapi_types.py`
+**Run INFRA-01-INFRA-03**: `python -m pytest -v backend/tests/test_infra_storage.py; docker compose build`
+**Run INFRA-02**: `python -m pytest -v backend/tests/test_infra_storage.py -k "INFRA_02"`
+**Run INFRA-03**: `python -m pytest -v backend/tests/test_infra_storage.py -k "INFRA_03"; npm --prefix frontend test -- --run --reporter=verbose -t "INFRA-03"`
+**Run INFRA-05**: `python -m pytest -v backend/tests/test_infra_demo_and_rate_limit.py -k "INFRA-05"`
+**Run INFRA-06**: `python -m pytest -v backend/tests/test_infra_demo_and_rate_limit.py -k "INFRA-06"`
+**Run INFRA-07-XCT-03**: `python -m pytest -v backend/tests; npm --prefix frontend test -- --run --reporter=verbose; ruff check backend; mypy backend/app; npm --prefix frontend run typecheck; npm --prefix frontend run build; docker compose build; python scripts/check_openapi_types.py; pip-audit -r backend/requirements.txt; npm --prefix frontend audit`
 **Run EVAL-01-EVAL-03**: `python -m evals.run --mode offline`
 **Run EVAL-04-EVAL-06**: `pytest -v backend/tests/test_gemini_classifier.py backend/tests/test_api_pipeline_and_audit.py -k "EVAL-04 or EVAL-05 or EVAL-06"`
 **Run SEC-01-SEC-04**: `pytest -v backend/tests/test_gemini_classifier.py backend/tests/test_domain_sanitizer.py backend/tests/test_domain_whatsapp.py backend/tests/test_security_and_health.py -k "SEC-01 or SEC-02 or SEC-03 or SEC-04"`
