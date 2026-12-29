@@ -14,7 +14,7 @@
 
 ## Slices
 
-- [ ] **S1** Fase 1 hygiene, config path fix, brand alignment, README fixes and screenshot guide draft - HYG-01, HYG-02, HYG-03, HYG-04, HYG-05
+- [x] **S1** Fase 1 hygiene, config path fix, brand alignment, README fixes and screenshot guide draft - HYG-01, HYG-02, HYG-03, HYG-04, HYG-05
   Branch: `chore/phase1-hygiene-docs` (PR 1)
   Where: `.gitignore`, `backend/app/config.py`, `README.md`, `docs/screenshot-guide.md`
   Nota: `chore/phase1-env-and-model` (PR 1b) só roda após os gates `[HUMAN-ONLY]` C1 (`Get-FileHash .env, backend\.env`) e C2 (confirmação oficial do `GEMINI_MODEL` nos 6 arquivos: `config.py:17`, `.env.example:5`, `gemini_classifier.py:79`, `conftest.py:30`, `README.md:65`, `.specs/STATE.md:22`).

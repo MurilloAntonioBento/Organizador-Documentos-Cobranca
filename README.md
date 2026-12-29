@@ -1,4 +1,4 @@
-# Organizador de Documentos e Cobrança
+# DocFlow Cobrança
 
 Aplicação web full-stack desenvolvida para automatizar a triagem, classificação e renomeação de documentos fiscais e financeiros em lote utilizando Inteligência Artificial, além de identificar pendências por cliente com base em checklists configuráveis e gerar mensagens prontas para cobrança via WhatsApp.
 
@@ -8,38 +8,38 @@ Aplicação web full-stack desenvolvida para automatizar a triagem, classificaç
 
 Área de envio em lote (arquivos soltos, pastas inteiras ou `.zip`), seleção de perfil de checklist, competência e telefone com máscara:
 
-<img src="docs/principalPC.png" alt="Aplicação em 375px" width="1000">
+<img src="docs/principalPC.png" alt="Tela de envio e configuração do DocFlow Cobrança em desktop" width="1000">
 
 ### Tela Principal — Responsividade (Mobile)
 
 Interface adaptada para dispositivos móveis mantendo todas as opções de envio e configuração:
 
-<img src="docs/principalCelular.png" alt="Aplicação em 375px" width="300">
+<img src="docs/principalCelular.png" alt="Tela de envio e configuração do DocFlow Cobrança em celular" width="300">
 
 ### Dashboard de Auditoria e Cobrança (Desktop)
 
 Painel com métricas de produtividade, tabela de auditoria _Human-in-the-Loop_ (nível de confiança, justificativa da IA e edição rápida), alertas de duplicidade/competência, download do `.zip` organizado e cobrança gerada para WhatsApp:
 
-<img src="docs/organizadoPC.png" alt="Aplicação em 375px" width="1000">
+<img src="docs/organizadoPC.png" alt="Dashboard de auditoria e cobrança do DocFlow Cobrança em desktop" width="1000">
 
 ### Dashboard de Auditoria e Cobrança (Mobile)
 
 Visualização responsiva do painel de revisão e disparo rápido via WhatsApp no celular:
 
-<img src="docs/organizadoCelular.png" alt="Aplicação em 375px" width="300">
+<img src="docs/organizadoCelular.png" alt="Dashboard de auditoria e cobrança do DocFlow Cobrança em celular" width="300">
 
 ## Como executar
 
 **Pré-requisitos:**
 
-É necessário ter **Python 3.11+** e **Node.js 18+** instalados, além de uma chave gratuita da API do Google Gemini gerada no [Google AI Studio](https://google.com).
+É necessário ter **Python 3.11+** e **Node.js 18+** instalados, além de uma chave gratuita da API do Google Gemini gerada no [Google AI Studio](https://aistudio.google.com/apikey).
 
 **Passo a passo**
 
 1. Clone o repositório e entre na pasta do projeto:
 
 ```bash
-git clone https://github.com
+git clone https://github.com/MurilloAntonioBento/Organizador-Documentos-Cobranca.git
 cd Organizador-Documentos-Cobranca
 ```
 
@@ -58,7 +58,7 @@ pip install -r requirements.txt
 copy .env.example .env
 ```
 
-Abra o arquivo `backend/.env` e adicione a sua chave da API:
+Abra o arquivo `.env` dentro da pasta `backend` e adicione a sua chave da API:
 
 ```env
 GEMINI_API_KEY=sua_chave_aqui
@@ -103,30 +103,88 @@ npm run dev
 
 ```text
 .
+├── CONTRIBUTING.md
+├── .github/
+│   └── workflows/
+│       └── ci.yml
+├── LICENSE
 ├── backend/
 │   ├── app/
-│   │   ├── domain/          # Regras de negócio, checklists, alertas e template WhatsApp
-│   │   ├── services/        # Extração PDF, descompactação segura de .zip e cliente Gemini
-│   │   ├── config.py        # Configurações e variáveis de ambiente
-│   │   ├── main.py          # Endpoints FastAPI e processamento assíncrono em lote
-│   │   └── schemas.py       # Contratos Pydantic e Structured Outputs
-│   ├── tests/               # Testes automatizados com Pytest
+│   │   ├── api/
+│   │   │   ├── __init__.py
+│   │   │   └── routes.py
+│   │   ├── domain/
+│   │   │   ├── __init__.py
+│   │   │   ├── presets.py
+│   │   │   ├── rules.py
+│   │   │   ├── sanitizer.py
+│   │   │   └── whatsapp.py
+│   │   ├── services/
+│   │   │   ├── __init__.py
+│   │   │   ├── gemini_classifier.py
+│   │   │   ├── ingestion.py
+│   │   │   ├── pdf_extractor.py
+│   │   │   ├── pipeline.py
+│   │   │   ├── storage.py
+│   │   │   └── zip_exporter.py
+│   │   ├── __init__.py
+│   │   ├── config.py
+│   │   ├── main.py
+│   │   └── schemas.py
+│   ├── tests/
+│   │   ├── conftest.py
+│   │   ├── test_api_export_and_lifecycle.py
+│   │   ├── test_api_ingestion.py
+│   │   ├── test_api_pipeline_and_audit.py
+│   │   ├── test_config.py
+│   │   ├── test_domain_rules.py
+│   │   ├── test_domain_sanitizer.py
+│   │   ├── test_domain_whatsapp.py
+│   │   ├── test_gemini_classifier.py
+│   │   └── test_security_and_health.py
 │   ├── .env.example
+│   ├── pyproject.toml
 │   └── requirements.txt
-├── frontend/
-│   ├── public/              # Favicon SVG e metadados Open Graph
-│   ├── src/
-│   │   ├── components/      # UploadZone, ConfigPanel, AuditTable, WhatsAppCard, Navbar, Footer
-│   │   ├── services/        # Cliente HTTP e polling do lote
-│   │   ├── types/           # Tipagens TypeScript espelhando os schemas da API
-│   │   └── __tests__/       # Testes de interface com Vitest
-│   └── package.json
-├── docs/                    # Capturas de tela usadas neste README
+├── docs/
 │   ├── organizadoCelular.png
 │   ├── organizadoPC.png
 │   ├── principalCelular.png
-│   └── principalPC.png
-├── .specs/                  # Especificação técnica, arquitetura e plano de tarefas
+│   ├── principalPC.png
+│   └── screenshot-guide.md
+├── frontend/
+│   ├── public/
+│   │   ├── favicon.svg
+│   │   └── og-image.png
+│   ├── src/
+│   │   ├── __tests__/
+│   │   │   ├── audit.test.tsx
+│   │   │   ├── upload.test.tsx
+│   │   │   └── whatsapp.test.tsx
+│   │   ├── api/
+│   │   │   └── client.ts
+│   │   ├── components/
+│   │   │   ├── AuditTable.tsx
+│   │   │   ├── ConfigPanel.tsx
+│   │   │   ├── MetricsBar.tsx
+│   │   │   ├── SiteFooter.tsx
+│   │   │   ├── SiteHeader.tsx
+│   │   │   ├── UploadDropzone.tsx
+│   │   │   └── WhatsAppCard.tsx
+│   │   ├── lib/
+│   │   │   └── scrollToTop.ts
+│   │   └── types/
+│   │       └── batch.ts
+│   │   ├── App.tsx
+│   │   ├── index.css
+│   │   ├── main.tsx
+│   │   ├── test-setup.ts
+│   │   └── vite-env.d.ts
+│   ├── index.html
+│   ├── package-lock.json
+│   ├── package.json
+│   ├── tsconfig.json
+│   └── vite.config.ts
+├── .specs/                  # Histórico de especificação e desenvolvimento spec-driven
 ├── .gitignore
 └── README.md
 ```

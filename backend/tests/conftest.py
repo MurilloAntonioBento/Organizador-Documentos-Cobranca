@@ -26,6 +26,7 @@ def pytest_runtest_makereport(item, call):
 
 def make_settings(tmp_path: Path, api_key: str = "test-gemini-key") -> Settings:
     return Settings(
+        _env_file=None,
         gemini_api_key=SecretStr(api_key),
         gemini_model="gemini-3.5-flash-lite",
         cors_origins="http://localhost:5173",
