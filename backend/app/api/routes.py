@@ -8,7 +8,7 @@ import shutil
 import uuid
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from typing import Optional
+from typing import Optional, cast
 
 from fastapi import APIRouter, BackgroundTasks, Depends, File, Form, HTTPException, Request, Response, UploadFile
 from fastapi.responses import StreamingResponse
@@ -45,17 +45,23 @@ COMPETENCIA_RE = re.compile(r"^\d{4}-(0[1-9]|1[0-2])$")
 
 
 def get_app_settings(request: Request) -> Settings:
-    return request.app.state.settings
+    settings = request.app.state.settings
+    if not isinstance(settings, Settings):
+        raise RuntimeError("App settings are not initialized.")
+    return settings
 
 
 def get_batch_store(request: Request) -> BatchStore:
-    return request.app.state.store
+    store = request.app.state.store
+    if not isinstance(store, BatchStore):
+        raise RuntimeError("Batch store is not initialized.")
+    return store
 
 
 def get_classifier(request: Request) -> DocumentClassifier:
     override = getattr(request.app.state, "classifier", None)
     if override is not None:
-        return override
+        return cast(DocumentClassifier, override)
     settings: Settings = request.app.state.settings
     return GeminiClassifier(
         api_key=settings.gemini_api_key.get_secret_value(),

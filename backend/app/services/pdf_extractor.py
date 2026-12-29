@@ -54,7 +54,8 @@ def extract_pdf_content(
 
         parts: list[str] = []
         total_len = 0
-        for page in doc:
+        for page_number in range(doc.page_count):
+            page = doc.load_page(page_number)
             page_text = page.get_text("text") or ""
             if page_text:
                 parts.append(page_text)

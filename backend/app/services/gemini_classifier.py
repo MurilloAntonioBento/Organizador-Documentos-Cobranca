@@ -2,7 +2,10 @@ from __future__ import annotations
 
 import asyncio
 import random
-from typing import Protocol
+from typing import TYPE_CHECKING, Protocol
+
+if TYPE_CHECKING:
+    from google.genai import Client
 
 from pydantic import ValidationError
 
@@ -86,9 +89,9 @@ class GeminiClassifier:
         self._fallback_models = [m for m in (fallback_models or []) if m and m != model]
         self._timeout_seconds = timeout_seconds
         self._max_retries = max_retries
-        self._client = None
+        self._client: Client | None = None
 
-    def _get_client(self):
+    def _get_client(self) -> Client:
         if self._client is None:
             from google import genai
 

@@ -37,7 +37,7 @@
   Branch: `feat/phase2-infra-demo-ci` (combined Phase 2 PR)
   Where: `backend/app/api/routes.py`, `backend/fixtures/demo/`, `backend/app/config.py`, `frontend/src/components/UploadDropzone.tsx`
 
-- [ ] **S11** Fase 2 full CI, supply chain and OpenAPI contract - INFRA-07, XCT-02, XCT-03
+- [x] **S11** Fase 2 full CI, supply chain and OpenAPI contract - INFRA-07, XCT-02, XCT-03
   Branch: `feat/phase2-infra-demo-ci` (combined Phase 2 PR)
   Where: `.github/workflows/ci.yml`, `.github/dependabot.yml`, `backend/requirements.txt`, `backend/pyproject.toml`, `frontend/package.json`
 
