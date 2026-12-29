@@ -167,8 +167,16 @@ export function AuditTable({
         </div>
       )}
 
-      <div className="overflow-x-auto overscroll-x-contain">
-        <table className="w-full min-w-[760px] table-fixed text-left text-xs">
+      {documentos.length === 0 ? (
+        <div
+          role="status"
+          className="px-5 py-8 text-center text-sm text-slate-700"
+        >
+          Nenhum documento para exibir neste lote.
+        </div>
+      ) : (
+      <div className="overflow-x-visible overscroll-x-contain sm:overflow-x-auto">
+        <table className="audit-table w-full min-w-full table-fixed text-left text-xs sm:min-w-[760px]">
           <colgroup>
             <col className="w-[16%]" />
             <col className="w-[24%]" />
@@ -208,7 +216,7 @@ export function AuditTable({
                           : "bg-white"
                   }`}
                 >
-                  <td className="px-3 py-3.5 align-top">
+                  <td data-label="ORIGINAL" className="px-3 py-3.5 align-top">
                     <div
                       className="truncate font-medium text-slate-800"
                       title={doc.arquivo_original}
@@ -216,13 +224,20 @@ export function AuditTable({
                       {doc.arquivo_original}
                     </div>
                     {doc.alerta.ativo && doc.alerta.mensagem && (
-                      <div className="soft-pop mt-1 flex items-start gap-1 text-[11px] text-amber-700">
-                        <AlertCircle
-                          className="mt-0.5 h-3.5 w-3.5 shrink-0"
-                          aria-hidden="true"
-                        />
-                        <span>{doc.alerta.mensagem}</span>
-                      </div>
+                      <details className="mt-1 max-w-full text-[11px] text-amber-950">
+                        <summary className="inline-flex min-h-7 cursor-pointer list-none items-center gap-1 rounded-md bg-amber-100 px-2 py-1 font-semibold text-amber-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-amber-900">
+                          <AlertCircle
+                            className="h-3.5 w-3.5 shrink-0"
+                            aria-hidden="true"
+                          />
+                          {doc.alerta.tipos.includes("duplicidade")
+                            ? "Duplicado"
+                            : "Alerta"}
+                        </summary>
+                        <p className="soft-pop mt-1 max-w-full break-words leading-relaxed">
+                          {doc.alerta.mensagem}
+                        </p>
+                      </details>
                     )}
                     {doc.erro_motivo && (
                       <div className="mt-1 text-[11px] text-red-700">
@@ -231,7 +246,7 @@ export function AuditTable({
                     )}
                   </td>
 
-                  <td className="px-3 py-3.5 align-top">
+                  <td data-label="NOME / CLIENTE" className="px-3 py-3.5 align-top">
                     {isEditing ? (
                       <div className="edit-reveal space-y-1.5">
                         <input
@@ -279,7 +294,7 @@ export function AuditTable({
                     )}
                   </td>
 
-                  <td className="px-3 py-3.5 align-top">
+                  <td data-label="CATEGORIA" className="px-3 py-3.5 align-top">
                     {isEditing ? (
                       <select
                         name="categoria"
@@ -308,7 +323,7 @@ export function AuditTable({
                     )}
                   </td>
 
-                  <td className="px-3 py-3.5 align-top">
+                  <td data-label="COMPETÊNCIA" className="px-3 py-3.5 align-top">
                     {isEditing ? (
                       <input
                         name="competencia"
@@ -328,13 +343,13 @@ export function AuditTable({
                     )}
                   </td>
 
-                  <td className="px-3 py-3.5 align-top">
+                  <td data-label="CONFIANÇA" className="px-3 py-3.5 align-top">
                     {isValid && doc.confianca !== null ? (
                       <div className="flex items-center gap-1">
                         <span
                           className={`inline-flex rounded-md px-2 py-0.5 font-semibold tabular-nums ${
                             isLowConf
-                              ? "bg-amber-100 text-amber-900"
+                              ? "bg-amber-100 text-amber-950"
                               : "bg-emerald-50 text-emerald-700"
                           }`}
                         >
@@ -345,7 +360,7 @@ export function AuditTable({
                         )}
                       </div>
                     ) : doc.status === "error" ? (
-                      <span className="inline-flex rounded-md bg-red-50 px-2 py-0.5 font-semibold text-red-700">
+                      <span className="inline-flex rounded-md bg-red-50 px-2 py-0.5 font-semibold text-red-800">
                         Erro
                       </span>
                     ) : doc.status === "skipped" ? (
@@ -357,7 +372,7 @@ export function AuditTable({
                     )}
                   </td>
 
-                  <td className="px-3 py-3.5 text-right align-top">
+                  <td data-label="AÇÕES" className="px-3 py-3.5 text-right align-top">
                     {isEditing ? (
                       <div className="inline-flex gap-1">
                         <button
@@ -408,6 +423,7 @@ export function AuditTable({
           </tbody>
         </table>
       </div>
+      )}
     </div>
   );
 }

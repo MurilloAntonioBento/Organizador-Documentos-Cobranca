@@ -1,10 +1,11 @@
 from __future__ import annotations
 
+import re
 from collections import defaultdict
 from typing import Callable
 
+from app.domain.sanitizer import sanitize_filename_preserving_ext, slug_key
 from app.domain.presets import get_preset
-from app.domain.sanitizer import slug_key
 from app.domain.whatsapp import build_whatsapp_message
 from app.schemas import (
     AlertaDocumentoAPI,
@@ -23,6 +24,22 @@ from app.schemas import (
 
 VALID_STATUSES = (DocumentStatus.CLASSIFIED, DocumentStatus.NEEDS_REVIEW)
 SINGLETON_CATEGORIES = (CategoriaDocumento.EXTRATO,)
+COMPETENCIA_RE = re.compile(r"^\d{4}-(0[1-9]|1[0-2])$")
+
+
+def should_require_review(doc: DocumentoRecord) -> bool:
+    return (
+        doc.confianca is None
+        or doc.confianca < 80
+        or slug_key(doc.cliente_identificado or "") == "cliente-nao-identificado"
+        or doc.categoria is None
+        or not COMPETENCIA_RE.match((doc.competencia or "").strip())
+        or not doc.extension
+        or sanitize_filename_preserving_ext(
+            doc.nome_sugerido or "", doc.extension
+        )
+        is None
+    )
 
 
 def _competencia_relation(doc_comp: str, ref_comp: str) -> str:
@@ -144,6 +161,41 @@ def recompute_batch(
             )
             checklists.append(cl)
             if whatsapp_builder is not None:
+                review_docs = [
+                    doc
+                    for doc in docs
+                    if doc.status == DocumentStatus.NEEDS_REVIEW
+                    or slug_key(doc.cliente_identificado or "")
+                    == "cliente-nao-identificado"
+                ]
+                review_reasons: list[str] = []
+                if any(
+                    slug_key(doc.cliente_identificado or "")
+                    == "cliente-nao-identificado"
+                    for doc in review_docs
+                ):
+                    review_reasons.append("Cliente não identificado.")
+                if any(
+                    doc.confianca is None or doc.confianca < 80
+                    for doc in review_docs
+                ):
+                    review_reasons.append("Confiança abaixo de 80%.")
+                if any(doc.categoria is None for doc in review_docs):
+                    review_reasons.append("Categoria ausente.")
+                if any(
+                    not COMPETENCIA_RE.match((doc.competencia or "").strip())
+                    for doc in review_docs
+                ):
+                    review_reasons.append("Competência ausente ou inválida.")
+                if any(
+                    not doc.extension
+                    or sanitize_filename_preserving_ext(
+                        doc.nome_sugerido or "", doc.extension
+                    )
+                    is None
+                    for doc in review_docs
+                ):
+                    review_reasons.append("Nome de arquivo ausente ou inválido.")
                 mensagens.append(
                     MensagemWhatsAppResponse(
                         cliente_identificado=display_name,
@@ -153,6 +205,8 @@ def recompute_batch(
                             cl,
                             docs,
                         ),
+                        requer_revisao=bool(review_docs),
+                        motivo_revisao=" ".join(review_reasons) or None,
                     )
                 )
 

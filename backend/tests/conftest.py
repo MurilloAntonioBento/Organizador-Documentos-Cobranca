@@ -56,6 +56,21 @@ class FakeClassifier:
             justificativa="DANFE emitida para Padaria Sol LTDA em dezembro/2026.",
         )
 
+    def _result_for_filename(self, filename: str) -> DocumentoClassificado:
+        extension = Path(filename).suffix
+        if (
+            extension
+            and Path(self.result.nome_sugerido).suffix.lower() != extension.lower()
+        ):
+            return self.result.model_copy(
+                update={
+                    "nome_sugerido": (
+                        f"{Path(self.result.nome_sugerido).stem}{extension}"
+                    )
+                }
+            )
+        return self.result
+
     async def classify_text(
         self,
         filename: str,
@@ -70,7 +85,7 @@ class FakeClassifier:
                 "competencia_referencia": competencia_referencia,
             }
         )
-        return self.result
+        return self._result_for_filename(filename)
 
     async def classify_bytes(
         self,
@@ -88,4 +103,4 @@ class FakeClassifier:
                 "competencia_referencia": competencia_referencia,
             }
         )
-        return self.result
+        return self._result_for_filename(filename)

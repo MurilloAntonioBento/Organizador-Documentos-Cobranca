@@ -15,8 +15,18 @@ describe("WhatsAppCard", () => {
     render(
       <WhatsAppCard
         mensagens={[
-          { cliente_identificado: "Cliente A", mensagem: "Olá, Cliente A! ⏳ Extrato" },
-          { cliente_identificado: "Cliente B", mensagem: "Olá, Cliente B! Dossiê completo" },
+          {
+            cliente_identificado: "Cliente A",
+            mensagem: "Olá, Cliente A! ⏳ Extrato",
+            requer_revisao: false,
+            motivo_revisao: null,
+          },
+          {
+            cliente_identificado: "Cliente B",
+            mensagem: "Olá, Cliente B! Dossiê completo",
+            requer_revisao: false,
+            motivo_revisao: null,
+          },
         ]}
         checklists={[]}
         telefoneWhatsApp="5511999998888"
@@ -33,7 +43,14 @@ describe("WhatsAppCard", () => {
   it("WA-03 builds encoded wa.me link with and without phone", () => {
     const { rerender } = render(
       <WhatsAppCard
-        mensagens={[{ cliente_identificado: "Cliente A", mensagem: "Olá teste" }]}
+        mensagens={[
+          {
+            cliente_identificado: "Cliente A",
+            mensagem: "Olá teste",
+            requer_revisao: false,
+            motivo_revisao: null,
+          },
+        ]}
         checklists={[]}
         telefoneWhatsApp="+55 (11) 99999-8888"
       />
@@ -49,7 +66,14 @@ describe("WhatsAppCard", () => {
 
     rerender(
       <WhatsAppCard
-        mensagens={[{ cliente_identificado: "Cliente A", mensagem: "Olá teste" }]}
+        mensagens={[
+          {
+            cliente_identificado: "Cliente A",
+            mensagem: "Olá teste",
+            requer_revisao: false,
+            motivo_revisao: null,
+          },
+        ]}
         checklists={[]}
         telefoneWhatsApp={null}
       />
@@ -57,6 +81,44 @@ describe("WhatsAppCard", () => {
     expect(screen.getByRole("link", { name: /Abrir no WhatsApp Web/i })).toHaveAttribute(
       "href",
       "https://wa.me/?text=Ol%C3%A1%20teste"
+    );
+  });
+
+  it("BUG-02 warns and blocks sending until the user confirms review", async () => {
+    const user = userEvent.setup();
+    render(
+      <WhatsAppCard
+        mensagens={[
+          {
+            cliente_identificado: "Cliente Não Identificado",
+            mensagem: "Olá, Cliente Não Identificado!",
+            requer_revisao: false,
+            motivo_revisao: null,
+          },
+        ]}
+        checklists={[]}
+        telefoneWhatsApp={null}
+      />
+    );
+
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "Revise os dados antes de enviar"
+    );
+    expect(
+      screen.getByRole("button", { name: /Confirme a revisão para continuar/i })
+    ).toBeDisabled();
+    expect(
+      screen.queryByRole("link", { name: /Abrir no WhatsApp Web/i })
+    ).not.toBeInTheDocument();
+
+    await user.click(
+      screen.getByLabelText("Confirmo que revisei os dados e a mensagem.")
+    );
+    expect(
+      screen.getByRole("link", { name: /Abrir no WhatsApp Web/i })
+    ).toHaveAttribute(
+      "href",
+      "https://wa.me/?text=Ol%C3%A1%2C%20Cliente%20N%C3%A3o%20Identificado!"
     );
   });
 });

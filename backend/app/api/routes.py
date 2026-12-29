@@ -14,6 +14,7 @@ from app.domain.sanitizer import (
     sanitize_client_name,
     sanitize_filename_preserving_ext,
     sanitize_phone,
+    slug_key,
 )
 from app.schemas import (
     BatchRecord,
@@ -231,6 +232,15 @@ async def update_documento(
                     item.cliente_identificado = cleaned_client
                 if cleaned_comp is not None:
                     item.competencia = cleaned_comp
+                if item.status == DocumentStatus.NEEDS_REVIEW:
+                    client_name = (item.cliente_identificado or "").strip()
+                    if (
+                        client_name
+                        and slug_key(client_name) != "cliente-nao-identificado"
+                        and item.categoria is not None
+                        and COMPETENCIA_RE.match((item.competencia or "").strip())
+                    ):
+                        item.status = DocumentStatus.CLASSIFIED
                 break
         return recompute_batch(rec)
 

@@ -117,6 +117,8 @@ class ChecklistClienteResponse(BaseModel):
 class MensagemWhatsAppResponse(BaseModel):
     cliente_identificado: str
     mensagem: str
+    requer_revisao: bool = False
+    motivo_revisao: Optional[str] = None
 
 
 class MetricasBatchResponse(BaseModel):
