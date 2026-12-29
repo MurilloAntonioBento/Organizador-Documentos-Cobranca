@@ -64,7 +64,7 @@
   Branch: `docs/phase5-engineering-docs` (PR 8)
   Where: `README.md`, `README.pt-BR.md`, `docs/decisions/`, `docs/pilot-playbook.md`, `docs/showcase-checklist.md`
 
-- [ ] **S13** Fase 5 release governance and changelog - XCT-01
+- [x] **S13** Fase 5 release governance and changelog - XCT-01
   Branch: `chore/phase5-releases` (PR 8b)
   Where: `CHANGELOG.md`, GitHub Releases
 
