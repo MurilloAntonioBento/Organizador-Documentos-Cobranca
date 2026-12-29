@@ -36,6 +36,25 @@ class MultiStepClassifier:
         return await self.classify_text(filename, "", competencia_referencia)
 
 
+class LongNameClassifier:
+    async def classify_text(
+        self, filename: str, text: str, competencia_referencia: str
+    ) -> DocumentoClassificado:
+        return DocumentoClassificado(
+            cliente_identificado="C" * 160,
+            categoria=CategoriaDocumento.NOTA_FISCAL,
+            competencia=competencia_referencia,
+            nome_sugerido=("N" * 175) + ".pdf",
+            confianca=95,
+            justificativa="Documento sintético para testar limites do ZIP.",
+        )
+
+    async def classify_bytes(
+        self, filename: str, data: bytes, mime_type: str, competencia_referencia: str
+    ) -> DocumentoClassificado:
+        return await self.classify_text(filename, "", competencia_referencia)
+
+
 def test_CHK_02_CHK_03_CHK_04_AUD_02_AUD_03_EXP_01_EXP_02_edit_and_export_zip(
     tmp_path: Path,
 ) -> None:
@@ -166,3 +185,47 @@ def test_LIFE_01_delete_and_orphan_ttl_purge_remove_temp_dirs(tmp_path: Path) ->
 
     # Verifica purge direto em store.
     assert asyncio.run(app.state.store.purge_expired()) == 0
+
+
+def test_SEC_02_zip_caps_stem_and_client_folder_preserving_extension_and_collisions(
+    tmp_path: Path,
+) -> None:
+    app = create_app(settings=make_settings(tmp_path), classifier=LongNameClassifier())
+    with TestClient(app) as client:
+        response = client.post(
+            "/api/batches",
+            files=[
+                (
+                    "files",
+                    (
+                        "one.pdf",
+                        make_digital_pdf_bytes("Synthetic document one, Company C."),
+                        "application/pdf",
+                    ),
+                ),
+                (
+                    "files",
+                    (
+                        "two.pdf",
+                        make_digital_pdf_bytes("Synthetic document two, Company C."),
+                        "application/pdf",
+                    ),
+                ),
+            ],
+            data={"preset_id": "simples_nacional", "competencia_referencia": "2026-12"},
+        )
+        batch_id = response.json()["batch_id"]
+        archive_response = client.get(f"/api/batches/{batch_id}/download")
+
+    assert response.status_code == 202
+    assert archive_response.status_code == 200
+    with zipfile.ZipFile(io.BytesIO(archive_response.content)) as archive:
+        names = sorted(archive.namelist())
+
+    folder_name, first_filename = names[0].split("/", maxsplit=1)
+    _, second_filename = names[1].split("/", maxsplit=1)
+    assert len(folder_name) == 120
+    assert len(first_filename.removesuffix(".pdf")) == 120
+    assert len(second_filename.removesuffix(".pdf")) == 125
+    assert second_filename.endswith("_dup2.pdf")
+    assert all(name.endswith(".pdf") for name in names)

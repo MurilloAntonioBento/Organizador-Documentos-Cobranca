@@ -8,7 +8,7 @@ from pathlib import Path
 from fastapi.testclient import TestClient
 
 from app.main import create_app
-from app.services.storage import classification_cache_key
+from app.services.storage import PROMPT_VERSION, classification_cache_key
 from app.services.telemetry import LOG_EVENT_FIELDS, Telemetry
 from tests.conftest import FakeClassifier, make_digital_pdf_bytes, make_settings
 
@@ -178,20 +178,20 @@ def test_EVAL_06_cache_hit_avoids_classifier_call_and_survives_batch_delete(
 
 def test_EVAL_06_composite_cache_key_misses_for_each_versioned_input() -> None:
     base = classification_cache_key(
-        "a" * 64, "2026-12", ".pdf", "model-a", "v1"
+        "a" * 64, "2026-12", ".pdf", "model-a", PROMPT_VERSION
     )
     assert classification_cache_key(
-        "a" * 64, "2026-12", ".PDF", "model-a", "v1"
+        "a" * 64, "2026-12", ".PDF", "model-a", PROMPT_VERSION
     ) == base
     assert classification_cache_key(
-        "a" * 64, "2026-11", ".pdf", "model-a", "v1"
+        "a" * 64, "2026-11", ".pdf", "model-a", PROMPT_VERSION
     ) != base
     assert classification_cache_key(
-        "a" * 64, "2026-12", ".png", "model-a", "v1"
+        "a" * 64, "2026-12", ".png", "model-a", PROMPT_VERSION
     ) != base
     assert classification_cache_key(
-        "a" * 64, "2026-12", ".pdf", "model-b", "v1"
+        "a" * 64, "2026-12", ".pdf", "model-b", PROMPT_VERSION
     ) != base
     assert classification_cache_key(
-        "a" * 64, "2026-12", ".pdf", "model-a", "v2"
+        "a" * 64, "2026-12", ".pdf", "model-a", "v1"
     ) != base

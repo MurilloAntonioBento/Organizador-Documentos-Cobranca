@@ -199,6 +199,8 @@ npm run dev
 
 **Segurança na ingestão de arquivos `.zip`:** A descompactação valida cada entrada antes de gravar em disco temporário isolado, bloqueando tentativas de _Path Traversal_ (_Zip-Slip_), links simbólicos, arquivos de metadados do sistema (`__MACOSX`, `.DS_Store`) e limites excessivos de tamanho descompactado (_Zip Bomb_).
 
+**Pipeline e barreira humana:** O DocFlow é um pipeline determinístico de classificação com _Structured Outputs_, não um agente autônomo. Ele prepara texto para WhatsApp e apenas abre um link `wa.me` após ação explícita da pessoa usuária; não envia mensagens automaticamente. Um eventual agente futuro deverá operar em modo somente leitura por padrão, ter teto explícito de passos e custo e exigir aprovação humana antes de qualquer ação externa.
+
 **Processamento assíncrono com polling:** O envio do lote retorna `202 Accepted` imediatamente enquanto a fila roda em segundo plano, permitindo que o front-end acompanhe o progresso em tempo real sem bloquear a requisição HTTP.
 
 ## Limitações conhecidas

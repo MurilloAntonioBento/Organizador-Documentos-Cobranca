@@ -36,6 +36,7 @@ def extract_pdf_content(
     pdf_path: Path,
     min_chars: int = 50,
     max_chars: int = 25000,
+    max_pages: int = 20,
 ) -> PDFExtractionResult:
     try:
         doc = pymupdf.open(str(pdf_path))
@@ -49,6 +50,12 @@ def extract_pdf_content(
         if doc.is_encrypted:
             raise PDFReadError(
                 "PDF protegido por senha; envie uma versão desbloqueada.",
+                retryable=False,
+            )
+
+        if doc.page_count > max_pages:
+            raise PDFReadError(
+                "PDF excede o limite máximo de 20 páginas.",
                 retryable=False,
             )
 

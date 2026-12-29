@@ -17,7 +17,7 @@ from app.domain.presets import list_presets
 from app.schemas import BatchRecord
 
 logger = logging.getLogger(__name__)
-PROMPT_VERSION = "v1"
+PROMPT_VERSION = "v2"
 
 
 def classification_cache_key(

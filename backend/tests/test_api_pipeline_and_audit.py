@@ -22,6 +22,20 @@ def _make_blank_pdf_bytes() -> bytes:
     return data
 
 
+def _make_pdf_with_pages(page_count: int, *, include_text: bool) -> bytes:
+    doc = pymupdf.open()
+    for page_number in range(page_count):
+        page = doc.new_page()
+        if include_text:
+            page.insert_text(
+                (72, 72),
+                f"Documento fiscal da Empresa Alfa pagina {page_number} competencia dezembro de 2026.",
+            )
+    data = doc.tobytes()
+    doc.close()
+    return data
+
+
 class DynamicClassifier:
     def __init__(self, max_concurrency_tracker: dict[str, int] | None = None) -> None:
         self.calls: list[dict] = []
@@ -194,3 +208,47 @@ def test_BUG_03_valid_manual_review_releases_low_confidence_whatsapp(
     assert corrected["documentos"][0]["confianca"] == 61
     assert corrected["documentos"][0]["status"] == "classified"
     assert corrected["mensagens_whatsapp"][0]["requer_revisao"] is False
+
+
+def test_SEC_03_pdf_page_limit_precedes_text_and_vision_routing(tmp_path: Path) -> None:
+    classifier = DynamicClassifier()
+    settings = make_settings(tmp_path)
+    settings.max_pdf_pages = 20
+    app = create_app(settings=settings, classifier=classifier)
+    pdfs = [
+        ("text_at_limit.pdf", _make_pdf_with_pages(20, include_text=True)),
+        ("text_over_limit.pdf", _make_pdf_with_pages(21, include_text=True)),
+        ("vision_at_limit.pdf", _make_pdf_with_pages(20, include_text=False)),
+        ("vision_over_limit.pdf", _make_pdf_with_pages(21, include_text=False)),
+    ]
+
+    with TestClient(app) as client:
+        response = client.post(
+            "/api/batches",
+            files=[
+                ("files", (name, data, "application/pdf"))
+                for name, data in pdfs
+            ],
+            data={
+                "preset_id": "simples_nacional",
+                "competencia_referencia": "2026-12",
+            },
+        )
+        assert response.status_code == 202
+        batch = client.get(f"/api/batches/{response.json()['batch_id']}").json()
+
+    documents = {doc["arquivo_original"]: doc for doc in batch["documentos"]}
+    assert documents["text_at_limit.pdf"]["status"] == "classified"
+    assert documents["text_at_limit.pdf"]["extraction_mode"] == "text"
+    assert documents["vision_at_limit.pdf"]["status"] == "classified"
+    assert documents["vision_at_limit.pdf"]["extraction_mode"] == "multimodal"
+    for name in ("text_over_limit.pdf", "vision_over_limit.pdf"):
+        assert documents[name]["status"] == "error"
+        assert documents[name]["retryable"] is False
+        assert documents[name]["erro_motivo"] == (
+            "PDF excede o limite máximo de 20 páginas."
+        )
+    assert {call["filename"] for call in classifier.calls} == {
+        "text_at_limit.pdf",
+        "vision_at_limit.pdf",
+    }

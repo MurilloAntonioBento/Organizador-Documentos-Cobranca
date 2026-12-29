@@ -6,7 +6,7 @@ from fastapi.testclient import TestClient
 
 from app.main import create_app
 from app.schemas import CategoriaDocumento
-from tests.conftest import make_digital_pdf_bytes, make_settings
+from tests.conftest import FakeClassifier, make_digital_pdf_bytes, make_settings
 
 
 def test_SEC_01_health_hides_api_key_and_reports_configuration(tmp_path: Path) -> None:
@@ -52,6 +52,36 @@ def test_SEC_01_cors_rejects_disallowed_origin(tmp_path: Path) -> None:
         )
         assert resp.headers.get("access-control-allow-origin") != "https://evil.example.com"
         assert resp.headers.get("access-control-allow-origin") != "*"
+
+
+def test_SEC_04_whatsapp_messages_are_data_only_and_no_send_endpoint_exists(
+    tmp_path: Path,
+) -> None:
+    app = create_app(settings=make_settings(tmp_path), classifier=FakeClassifier())
+    pdf = make_digital_pdf_bytes(
+        "Synthetic invoice for Padaria Sol LTDA in December 2026."
+    )
+
+    with TestClient(app) as client:
+        response = client.post(
+            "/api/batches",
+            files=[("files", ("invoice.pdf", pdf, "application/pdf"))],
+            data={
+                "preset_id": "simples_nacional",
+                "competencia_referencia": "2026-12",
+            },
+        )
+        batch_id = response.json()["batch_id"]
+        batch = client.get(f"/api/batches/{batch_id}").json()
+        paths = app.openapi()["paths"]
+
+    assert response.status_code == 202
+    assert batch["mensagens_whatsapp"]
+    assert "wa.me" not in str(batch["mensagens_whatsapp"])
+    assert not any(
+        "whatsapp" in path.lower() or "send" in path.lower()
+        for path in paths
+    )
 
 
 def test_CHK_01_presets_endpoint_returns_configured_presets(tmp_path: Path) -> None:

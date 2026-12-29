@@ -30,6 +30,7 @@ class Settings(BaseSettings):
     max_batch_uncompressed_bytes: int = 100 * 1024 * 1024
     max_zip_raw_entries: int = 200
     max_files_per_batch: int = 50
+    max_pdf_pages: int = 20
 
     min_pdf_text_chars: int = 50
     max_pdf_text_chars: int = 25000

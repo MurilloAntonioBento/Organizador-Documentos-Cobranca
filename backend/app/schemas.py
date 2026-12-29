@@ -50,6 +50,7 @@ class DocumentoClassificado(BaseModel):
 
     cliente_identificado: str = Field(
         min_length=1,
+        max_length=160,
         description=(
             "Nome ou razão social do cliente identificado no documento. "
             "Se ausente, usar 'Cliente Não Identificado'."
@@ -62,6 +63,7 @@ class DocumentoClassificado(BaseModel):
     )
     nome_sugerido: str = Field(
         min_length=1,
+        max_length=180,
         description="Nome padronizado no formato YYYY-MM_ClienteSemEspacos_CategoriaSemEspacos.<ext>.",
     )
     confianca: int = Field(ge=0, le=100, description="Nível de certeza de 0 a 100.")
