@@ -60,6 +60,31 @@ class DynamicClassifier:
             self._active -= 1
 
 
+class UnknownClientClassifier:
+    def __init__(self, confidence: int) -> None:
+        self.confidence = confidence
+
+    async def classify_text(
+        self, filename: str, text: str, competencia_referencia: str
+    ) -> DocumentoClassificado:
+        return self._response(competencia_referencia)
+
+    async def classify_bytes(
+        self, filename: str, data: bytes, mime_type: str, competencia_referencia: str
+    ) -> DocumentoClassificado:
+        return self._response(competencia_referencia)
+
+    def _response(self, competencia_referencia: str) -> DocumentoClassificado:
+        return DocumentoClassificado(
+            cliente_identificado="Cliente Não Identificado",
+            categoria=CategoriaDocumento.COMPROVANTE,
+            competencia=competencia_referencia,
+            nome_sugerido=f"{competencia_referencia}_Cliente_Comprovante.pdf",
+            confianca=self.confidence,
+            justificativa="Cliente não identificado no documento.",
+        )
+
+
 def test_PROC_02_PROC_04_PROC_05_PROC_08_multimodal_confidence_partial_error_and_concurrency(
     tmp_path: Path,
 ) -> None:
@@ -104,3 +129,68 @@ def test_PROC_02_PROC_04_PROC_05_PROC_08_multimodal_confidence_partial_error_and
         assert by_name["c_fail.pdf"]["retryable"] is True
         assert by_name["c_fail.pdf"]["categoria"] is None
         assert by_name["d_ok.pdf"]["status"] == "classified"
+
+
+def test_BUG_01_unknown_client_is_never_classified_or_silently_released(
+    tmp_path: Path,
+) -> None:
+    app = create_app(
+        settings=make_settings(tmp_path),
+        classifier=UnknownClientClassifier(confidence=99),
+    )
+    pdf = make_digital_pdf_bytes("Documento sem nome do cliente.")
+
+    with TestClient(app) as client:
+        response = client.post(
+            "/api/batches",
+            files=[("files", ("unknown.pdf", pdf, "application/pdf"))],
+            data={"preset_id": "simples_nacional", "competencia_referencia": "2026-12"},
+        )
+        batch = client.get(f"/api/batches/{response.json()['batch_id']}").json()
+
+    assert batch["documentos"][0]["status"] == "needs_review"
+    assert batch["mensagens_whatsapp"][0]["requer_revisao"] is True
+    assert batch["mensagens_whatsapp"][0]["motivo_revisao"] == (
+        "Cliente não identificado."
+    )
+
+
+def test_BUG_03_valid_manual_review_releases_low_confidence_whatsapp(
+    tmp_path: Path,
+) -> None:
+    app = create_app(
+        settings=make_settings(tmp_path),
+        classifier=UnknownClientClassifier(confidence=61),
+    )
+    pdf = make_digital_pdf_bytes("Documento sem nome do cliente.")
+
+    with TestClient(app) as client:
+        response = client.post(
+            "/api/batches",
+            files=[("files", ("unknown.pdf", pdf, "application/pdf"))],
+            data={"preset_id": "simples_nacional", "competencia_referencia": "2026-12"},
+        )
+        batch_id = response.json()["batch_id"]
+        batch = client.get(f"/api/batches/{batch_id}").json()
+        doc_id = batch["documentos"][0]["doc_id"]
+        assert batch["documentos"][0]["status"] == "needs_review"
+
+        partial = client.patch(
+            f"/api/batches/{batch_id}/documents/{doc_id}",
+            json={"categoria": "Nota Fiscal"},
+        ).json()
+        assert partial["documentos"][0]["status"] == "needs_review"
+        assert partial["mensagens_whatsapp"][0]["requer_revisao"] is True
+
+        corrected = client.patch(
+            f"/api/batches/{batch_id}/documents/{doc_id}",
+            json={
+                "cliente_identificado": "Empresa Alfa LTDA",
+                "categoria": "Comprovante",
+                "competencia": "2026-12",
+            },
+        ).json()
+
+    assert corrected["documentos"][0]["confianca"] == 61
+    assert corrected["documentos"][0]["status"] == "classified"
+    assert corrected["mensagens_whatsapp"][0]["requer_revisao"] is False

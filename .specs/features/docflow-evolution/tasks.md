@@ -19,7 +19,7 @@
   Where: `.gitignore`, `backend/app/config.py`, `README.md`, `docs/screenshot-guide.md`
   Nota: `chore/phase1-env-and-model` (PR 1b) só roda após os gates `[HUMAN-ONLY]` C1 (`Get-FileHash .env, backend\.env`) e C2 (confirmação oficial do `GEMINI_MODEL` nos 6 arquivos: `config.py:17`, `.env.example:5`, `gemini_classifier.py:79`, `conftest.py:30`, `README.md:65`, `.specs/STATE.md:22`).
 
-- [ ] **S2** Fase 1 backend: dead code removal, review guard and post-edit WhatsApp state - HYG-06, BUG-01, BUG-03
+- [x] **S2** Fase 1 backend: dead code removal, review guard and post-edit WhatsApp state - HYG-06, BUG-01, BUG-03
   Branch: `fix/phase1-review-rules` (PR 2)
   Where: `backend/app/domain/rules.py`, `backend/app/services/pipeline.py`, `backend/app/schemas.py`, `backend/app/api/routes.py`
 

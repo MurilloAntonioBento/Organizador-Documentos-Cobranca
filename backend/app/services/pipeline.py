@@ -8,17 +8,11 @@ from pathlib import Path
 from typing import Callable
 
 from app.config import Settings
-from app.domain.rules import recompute_batch
+from app.domain.rules import recompute_batch, should_require_review
 from app.schemas import (
     BatchRecord,
-    BatchStatus,
-    CategoriaDocumento,
-    ChecklistClienteResponse,
-    ChecklistItemResponse,
     DocumentoRecord,
     DocumentStatus,
-    MetricasBatchResponse,
-    ProgressoBatchResponse,
 )
 from app.services.gemini_classifier import ClassifierError, DocumentClassifier
 from app.services.pdf_extractor import PDFReadError, extract_pdf_content
@@ -45,72 +39,6 @@ def _log_event(
             }
         )
     )
-
-
-def basic_recompute_batch(batch: BatchRecord) -> BatchRecord:
-    """Recomputo mínimo para S1; S3/S4 expandem com regras completas em domain/rules.py."""
-    preset = get_preset(batch.preset_id)
-    valid_docs = [
-        d
-        for d in batch.documentos
-        if d.status in (DocumentStatus.CLASSIFIED, DocumentStatus.NEEDS_REVIEW)
-    ]
-    error_docs = [d for d in batch.documentos if d.status == DocumentStatus.ERROR]
-    processados = len(valid_docs) + len(error_docs)
-
-    checklists: list[ChecklistClienteResponse] = []
-    if preset and valid_docs:
-        grouped: dict[str, list[DocumentoRecord]] = {}
-        for doc in valid_docs:
-            key = doc.cliente_identificado or "Cliente Não Identificado"
-            grouped.setdefault(key, []).append(doc)
-        for cliente, docs in grouped.items():
-            itens: list[ChecklistItemResponse] = []
-            pendencias: list[CategoriaDocumento] = []
-            for cat in preset.categorias_obrigatorias:
-                qty = sum(1 for d in docs if d.categoria == cat)
-                if qty > 0:
-                    itens.append(ChecklistItemResponse(categoria=cat, status="OK", quantidade=qty))
-                else:
-                    itens.append(ChecklistItemResponse(categoria=cat, status="Pendente", quantidade=0))
-                    pendencias.append(cat)
-            checklists.append(
-                ChecklistClienteResponse(
-                    cliente_identificado=cliente,
-                    itens=itens,
-                    pendencias=pendencias,
-                )
-            )
-
-    pendencias_total = (
-        sum(len(c.pendencias) for c in checklists)
-        if valid_docs
-        else (len(preset.categorias_obrigatorias) if preset else 0)
-    )
-    batch.checklists = checklists
-    batch.metricas = MetricasBatchResponse(
-        total_arquivos_processados=processados,
-        pendencias_encontradas=pendencias_total,
-        tempo_economizado_minutos=len(valid_docs) * 2,
-    )
-
-    non_skipped = [d for d in batch.documentos if d.status != DocumentStatus.SKIPPED]
-    done = [
-        d
-        for d in non_skipped
-        if d.status not in (DocumentStatus.PENDING, DocumentStatus.PROCESSING)
-    ]
-    batch.progresso = ProgressoBatchResponse(total=len(non_skipped), concluidos=len(done))
-
-    if len(done) < len(non_skipped):
-        batch.status = BatchStatus.PROCESSING
-    elif non_skipped and len(error_docs) == len(non_skipped):
-        batch.status = BatchStatus.FAILED
-    elif error_docs:
-        batch.status = BatchStatus.COMPLETED_WITH_ERRORS
-    else:
-        batch.status = BatchStatus.COMPLETED
-    return batch
 
 
 async def _process_single_doc(
@@ -183,9 +111,9 @@ async def _process_single_doc(
         doc.erro_motivo = None
         doc.retryable = False
         doc.status = (
-            DocumentStatus.CLASSIFIED
-            if classified.confianca >= 80
-            else DocumentStatus.NEEDS_REVIEW
+            DocumentStatus.NEEDS_REVIEW
+            if should_require_review(doc)
+            else DocumentStatus.CLASSIFIED
         )
     except PDFReadError as exc:
         doc.status = DocumentStatus.ERROR

@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from datetime import datetime, timedelta, timezone
 
-from app.domain.rules import recompute_batch
+from app.domain.rules import recompute_batch, should_require_review
 from app.schemas import (
     BatchRecord,
     BatchStatus,
@@ -125,3 +125,43 @@ def test_PROC_06_PROC_07_combines_extrato_duplicate_and_competencia_divergente()
         assert doc.alerta.ativo is True
         assert set(doc.alerta.tipos) == {"duplicidade", "competencia_divergente"}
         assert "mês anterior" in (doc.alerta.mensagem or "")
+
+
+def test_BUG_01_requires_review_for_unknown_client_even_with_high_confidence() -> None:
+    doc = DocumentoRecord(
+        doc_id="d1",
+        arquivo_original="nota.pdf",
+        status=DocumentStatus.CLASSIFIED,
+        cliente_identificado="Cliente Não Identificado",
+        categoria=CategoriaDocumento.NOTA_FISCAL,
+        competencia="2026-12",
+        nome_sugerido="2026-12_Cliente_NotaFiscal.pdf",
+        confianca=99,
+        extension=".pdf",
+    )
+
+    assert should_require_review(doc) is True
+
+
+def test_BUG_01_requires_review_for_missing_or_invalid_essential_fields() -> None:
+    base = DocumentoRecord(
+        doc_id="d1",
+        arquivo_original="nota.pdf",
+        status=DocumentStatus.CLASSIFIED,
+        cliente_identificado="Empresa Alfa",
+        categoria=CategoriaDocumento.NOTA_FISCAL,
+        competencia="2026-12",
+        nome_sugerido="2026-12_EmpresaAlfa_NotaFiscal.pdf",
+        confianca=99,
+        extension=".pdf",
+    )
+
+    invalid_docs = [
+        base.model_copy(update={"cliente_identificado": ""}),
+        base.model_copy(update={"categoria": None}),
+        base.model_copy(update={"competencia": "2026-13"}),
+        base.model_copy(update={"nome_sugerido": "../nota.pdf"}),
+        base.model_copy(update={"extension": ""}),
+    ]
+
+    assert all(should_require_review(doc) for doc in invalid_docs)
