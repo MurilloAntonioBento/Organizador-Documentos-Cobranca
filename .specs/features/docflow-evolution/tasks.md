@@ -1,6 +1,6 @@
 # DocFlow Cobrança Evolution Tasks
 
-**Approved**: 2026-12-29 - user: "Você é um Engenheiro de Software Sênior implementando a **Fase 2 completa** (`S3` + `S4` + `S11`) do projeto **DocFlow Cobrança**, seguindo rigorosamente `.specs/features/docflow-evolution/`."
+**Approved**: 2026-12-29 - user: "Você é um Engenheiro de Software Sênior implementando a **Fase 5 completa** (`S9` + `S13`) do projeto **DocFlow Cobrança**, seguindo rigorosamente `.specs/features/docflow-evolution/`."
 
 **Slice gate**: `python -m pytest -v backend/tests && npm --prefix frontend test -- --run --reporter=verbose`
 **Run backend**: `python -m pytest -v backend/tests`
@@ -60,7 +60,7 @@
   Branch: `feat/phase4-security-lgpd` (PR 7, combined with S8)
   Where: `frontend/src/components/UploadDropzone.tsx`, `frontend/src/components/ConfigPanel.tsx`, `README.md`
 
-- [ ] **S9** Fase 5 English README, ADRs and pilot/showcase drafts - DOCS-01, DOCS-02, DOCS-03, XCT-05
+- [x] **S9** Fase 5 English README, ADRs and pilot/showcase drafts - DOCS-01, DOCS-02, DOCS-03, XCT-05
   Branch: `docs/phase5-engineering-docs` (PR 8)
   Where: `README.md`, `README.pt-BR.md`, `docs/decisions/`, `docs/pilot-playbook.md`, `docs/showcase-checklist.md`
 
