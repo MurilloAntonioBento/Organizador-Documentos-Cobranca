@@ -1,6 +1,7 @@
 # DocFlow Cobrança Evolution Specification
 
 **Approved**: 2026-12-29 - user: "Decisões Q1–Q7 aprovadas conforme abaixo."
+**Approved**: 2026-12-29 - user: "Você é um Engenheiro de Software Sênior implementando a **Fase 5 completa** (`S9` + `S13`) do projeto **DocFlow Cobrança**, seguindo rigorosamente `.specs/features/docflow-evolution/`."
 
 ## Problem Statement
 

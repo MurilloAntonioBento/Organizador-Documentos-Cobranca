@@ -1,225 +1,98 @@
-# DocFlow Cobrança
+> [Documentação em português](README.pt-BR.md)
 
-Aplicação web full-stack desenvolvida para automatizar a triagem, classificação e renomeação de documentos fiscais e financeiros em lote utilizando Inteligência Artificial, além de identificar pendências por cliente com base em checklists configuráveis e gerar mensagens prontas para cobrança via WhatsApp.
+# DocFlow
 
-## Demonstração
+DocFlow is a document-triage pipeline that classifies billing files, applies deterministic review rules, and prepares organized exports for human approval.
 
-### Tela Principal — Upload e Configuração (Desktop)
+[![CI](https://github.com/MurilloAntonioBento/Organizador-Documentos-Cobranca/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/MurilloAntonioBento/Organizador-Documentos-Cobranca/actions/workflows/ci.yml)
 
-Área de envio em lote (arquivos soltos, pastas inteiras ou `.zip`), seleção de perfil de checklist, competência e telefone com máscara:
+**Demo:** [PENDING DEPLOY — C4]
 
-<img src="docs/principalPC.png" alt="Tela de envio e configuração do DocFlow Cobrança em desktop" width="1000">
+## Screenshots
 
-### Tela Principal — Responsividade (Mobile)
+The repository includes these current screenshots; no GIF or video is checked in.
 
-Interface adaptada para dispositivos móveis mantendo todas as opções de envio e configuração:
+| Upload and setup | Audit and review |
+| --- | --- |
+| ![DocFlow upload screen on desktop](docs/principalPC.png) | ![DocFlow audit screen on desktop](docs/organizadoPC.png) |
+| ![DocFlow upload screen on mobile](docs/principalCelular.png) | ![DocFlow audit screen on mobile](docs/organizadoCelular.png) |
 
-<img src="docs/principalCelular.png" alt="Tela de envio e configuração do DocFlow Cobrança em celular" width="300">
+## Architecture
 
-### Dashboard de Auditoria e Cobrança (Desktop)
+```mermaid
+flowchart LR
+    UI[React UI: upload or local demo] --> API[FastAPI]
+    API --> ING[Ingestion and ZIP security checks]
+    ING --> CACHE{Composite SHA-256 cache}
+    CACHE -->|Hit| GUARD[Deterministic validation and review guards]
+    CACHE -->|Miss| PDF[PyMuPDF extraction]
+    PDF -->|Readable text| TEXT[Gemini text route]
+    PDF -->|Scanned PDF or image| VISION[Gemini vision route]
+    TEXT --> SO[Gemini Structured Outputs]
+    VISION --> SO
+    SO --> GUARD
+    GUARD -->|Cache result| CACHE
+    GUARD --> DB[(SQLite)]
+    DB --> OUT[React audit and review UI]
+    OUT --> ZIP[Organized ZIP export]
+    OUT --> HITL[Human opens wa.me link]
+```
 
-Painel com métricas de produtividade, tabela de auditoria _Human-in-the-Loop_ (nível de confiança, justificativa da IA e edição rápida), alertas de duplicidade/competência, download do `.zip` organizado e cobrança gerada para WhatsApp:
+The model extracts document metadata through a fixed schema. Deterministic backend rules handle validation, duplicate and competence checks, review state, and WhatsApp message preparation. WhatsApp messages are never sent automatically.
 
-<img src="docs/organizadoPC.png" alt="Dashboard de auditoria e cobrança do DocFlow Cobrança em desktop" width="1000">
+## Evaluation results
 
-### Dashboard de Auditoria e Cobrança (Mobile)
+Offline results below come from the checked-in offline baseline and report. Offline checks use synthetic fixtures and do not measure live model quality.
 
-Visualização responsiva do painel de revisão e disparo rápido via WhatsApp no celular:
+| Offline check | Result |
+| --- | ---: |
+| Dataset structure | 100% |
+| Fixture schema validity | 100% |
+| Deterministic review false-negative rate | 0% (48/48 review cases passed) |
+| Deterministic security cases | 100% (6/6 passed) |
+| Fixture field match (`cliente_identificado`, `categoria`, `competencia`, `nome_sugerido`, `confianca`, `justificativa`) | 100% each |
+| Offline duplicate-cache scenario | 3 calls saved (42 uncached vs. 39 cached); deterministic harness result, not production savings |
 
-<img src="docs/organizadoCelular.png" alt="Dashboard de auditoria e cobrança do DocFlow Cobrança em celular" width="300">
+No live baseline exists yet. Live metrics remain **[PENDING EXECUTION]** until an authorized live evaluation is run.
 
-## Como executar
+| Live metric | Result |
+| --- | --- |
+| Field accuracy | [PENDING EXECUTION] |
+| Confidence calibration | [PENDING EXECUTION] |
+| Valid schema rate | [PENDING EXECUTION] |
+| Latency, token use, estimated cost, fallback rate, and cache-hit rate | [PENDING EXECUTION] |
 
-**Pré-requisitos:**
+## Decisions and trade-offs
 
-É necessário ter **Python 3.11+** e **Node.js 18+** instalados, além de uma chave gratuita da API do Google Gemini gerada no [Google AI Studio](https://aistudio.google.com/apikey).
+- [ADR 0001: Keep deterministic rules outside the LLM](docs/decisions/0001-deterministic-rules-outside-llm.md)
+- [ADR 0002: Use a Structured Outputs pipeline, not an autonomous agent](docs/decisions/0002-structured-outputs-pipeline-over-autonomous-agent.md)
+- [ADR 0003: Use SQLite persistence and a composite SHA-256 cache](docs/decisions/0003-sqlite-persistence-and-composite-sha256-cache.md)
 
-**Passo a passo**
+This design keeps business rules testable and fixed-flow, while SQLite and a single Docker volume keep deployment simple. It trades distributed scaling and multi-tenant identity features for a small, auditable stack.
 
-1. Clone o repositório e entre na pasta do projeto:
+## Security and privacy
+
+DocFlow is a pipeline using Gemini **Structured Outputs**, not an autonomous agent. ZIP ingestion applies path and resource checks; extracted content is treated as untrusted input; deterministic guards decide when a document needs human review. The application prepares a `wa.me` link only after a person chooses to open it and does not send messages.
+
+Do not process real client data with the Gemini Free Tier. Real-client use requires a paid API tier configured without data retention for training, plus the outstanding legal and operational approval tracked as **C7**. The eval dataset and demo fixtures are synthetic.
+
+## Known limitations
+
+- The public demo is not deployed; C4 remains pending.
+- Live model and runtime metrics have not been measured.
+- The application has no multi-tenant authentication or enterprise RBAC.
+- Progress uses polling; SSE was deferred.
+- SQLite persistence is designed for the current single-application deployment, not a distributed database cluster.
+- A human must review documents and initiate any WhatsApp interaction.
+
+## Quickstart
+
+With Docker Compose installed, start the stack with one command:
 
 ```bash
-git clone https://github.com/MurilloAntonioBento/Organizador-Documentos-Cobranca.git
-cd Organizador-Documentos-Cobranca
+docker compose up --build
 ```
 
-2. Configure e inicie o Back-end (FastAPI):
+Open [http://localhost:8080](http://localhost:8080). The compose deployment provides the local application and its synthetic demo flow.
 
-```bash
-cd backend
-python -m venv .venv
-
-# Windows (PowerShell):
-.venv\Scripts\Activate.ps1
-# Linux/macOS:
-# source .venv/bin/activate
-
-pip install -r requirements.txt
-copy .env.example .env
-```
-
-Abra o arquivo `.env` dentro da pasta `backend` e adicione a sua chave da API:
-
-```env
-GEMINI_API_KEY=sua_chave_aqui
-GEMINI_MODEL=gemini-3.5-flash-lite
-CORS_ORIGINS=http://localhost:5173
-```
-
-Inicie o servidor da API:
-
-```bash
-uvicorn app.main:app --reload
-```
-
-3. Em outro terminal, configure e inicie o Front-end (React + Vite):
-
-```bash
-cd frontend
-npm install
-npm run dev
-```
-
-4. Acesse no navegador `http://localhost:5173`, selecione um checklist (ex.: _Simples Nacional_) e envie PDFs, imagens de comprovantes ou um arquivo `.zip` para testar.
-
-### Tecnologias utilizadas
-
-<div data-importer="techs" align="left">
-  <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/react/react-original.svg" height="40" alt="react logo"  />
-  <img width="12" />
-  <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/typescript/typescript-original.svg" height="40" alt="typescript logo"  />
-  <img width="12" />
-  <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/tailwindcss/tailwindcss-original-wordmark.svg" height="40" alt="tailwindcss logo"  />
-  <img width="12" />
-  <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/python/python-original.svg" height="40" alt="python logo"  />
-  <img width="12" />
-  <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/fastapi/fastapi-original.svg" height="40" alt="fastapi logo"  />
-</div>
-
-- **Front-end:** React, TypeScript, Vite, Tailwind CSS, Lucide Icons, Vitest
-- **Back-end:** Python, FastAPI, Pydantic v2, PyMuPDF (`fitz`), Google GenAI SDK, Pytest
-
-## Estrutura do projeto
-
-```text
-.
-├── CONTRIBUTING.md
-├── .github/
-│   └── workflows/
-│       └── ci.yml
-├── LICENSE
-├── backend/
-│   ├── app/
-│   │   ├── api/
-│   │   │   ├── __init__.py
-│   │   │   └── routes.py
-│   │   ├── domain/
-│   │   │   ├── __init__.py
-│   │   │   ├── presets.py
-│   │   │   ├── rules.py
-│   │   │   ├── sanitizer.py
-│   │   │   └── whatsapp.py
-│   │   ├── services/
-│   │   │   ├── __init__.py
-│   │   │   ├── gemini_classifier.py
-│   │   │   ├── ingestion.py
-│   │   │   ├── pdf_extractor.py
-│   │   │   ├── pipeline.py
-│   │   │   ├── storage.py
-│   │   │   └── zip_exporter.py
-│   │   ├── __init__.py
-│   │   ├── config.py
-│   │   ├── main.py
-│   │   └── schemas.py
-│   ├── tests/
-│   │   ├── conftest.py
-│   │   ├── test_api_export_and_lifecycle.py
-│   │   ├── test_api_ingestion.py
-│   │   ├── test_api_pipeline_and_audit.py
-│   │   ├── test_config.py
-│   │   ├── test_domain_rules.py
-│   │   ├── test_domain_sanitizer.py
-│   │   ├── test_domain_whatsapp.py
-│   │   ├── test_gemini_classifier.py
-│   │   └── test_security_and_health.py
-│   ├── .env.example
-│   ├── pyproject.toml
-│   └── requirements.txt
-├── docs/
-│   ├── organizadoCelular.png
-│   ├── organizadoPC.png
-│   ├── principalCelular.png
-│   ├── principalPC.png
-│   └── screenshot-guide.md
-├── frontend/
-│   ├── public/
-│   │   ├── favicon.svg
-│   │   └── og-image.png
-│   ├── src/
-│   │   ├── __tests__/
-│   │   │   ├── audit.test.tsx
-│   │   │   ├── upload.test.tsx
-│   │   │   └── whatsapp.test.tsx
-│   │   ├── api/
-│   │   │   └── client.ts
-│   │   ├── components/
-│   │   │   ├── AuditTable.tsx
-│   │   │   ├── ConfigPanel.tsx
-│   │   │   ├── MetricsBar.tsx
-│   │   │   ├── SiteFooter.tsx
-│   │   │   ├── SiteHeader.tsx
-│   │   │   ├── UploadDropzone.tsx
-│   │   │   └── WhatsAppCard.tsx
-│   │   ├── lib/
-│   │   │   └── scrollToTop.ts
-│   │   └── types/
-│   │       └── batch.ts
-│   │   ├── App.tsx
-│   │   ├── index.css
-│   │   ├── main.tsx
-│   │   ├── test-setup.ts
-│   │   └── vite-env.d.ts
-│   ├── index.html
-│   ├── package-lock.json
-│   ├── package.json
-│   ├── tsconfig.json
-│   └── vite.config.ts
-├── .specs/                  # Histórico de especificação e desenvolvimento spec-driven
-├── .gitignore
-└── README.md
-```
-
-## Decisões técnicas
-
-**Separação entre semântica de IA e regras determinísticas:** A IA é responsável apenas por extrair e classificar os metadados do documento (`cliente`, `categoria`, `competência`, `confiança` e `justificativa`) via _Structured Outputs_ (JSON Schema). Regras como detecção de duplicidade por hash SHA-256, divergência de competência, cruzamento com checklist e montagem da mensagem do WhatsApp rodam de forma determinística no back-end, garantindo que qualquer edição manual feita pelo usuário na tabela recalcule tudo instantaneamente.
-
-**Roteamento multimodal (Texto vs. Visão):** O back-end verifica se o PDF possui camada de texto legível usando PyMuPDF. Quando há texto suficiente, envia apenas o conteúdo textual (reduzindo latência e custo); quando o arquivo é uma imagem (`.png`/`.jpg`) ou PDF escaneado sem texto, envia o arquivo diretamente para a capacidade multimodal do Gemini.
-
-**Resiliência e fallback de modelos:** Para evitar falhas por limite de taxa (`429`) ou instabilidade de modelo, o processamento em lote limita a concorrência simultânea (`asyncio.Semaphore`), aplica _retries_ com _exponential backoff_ e alterna automaticamente para modelos de fallback configurados caso o modelo principal esteja indisponível.
-
-**Segurança na ingestão de arquivos `.zip`:** A descompactação valida cada entrada antes de gravar em disco temporário isolado, bloqueando tentativas de _Path Traversal_ (_Zip-Slip_), links simbólicos, arquivos de metadados do sistema (`__MACOSX`, `.DS_Store`) e limites excessivos de tamanho descompactado (_Zip Bomb_).
-
-**Pipeline e barreira humana:** O DocFlow é um pipeline determinístico de classificação com _Structured Outputs_, não um agente autônomo. Ele prepara texto para WhatsApp e apenas abre um link `wa.me` após ação explícita da pessoa usuária; não envia mensagens automaticamente. Um eventual agente futuro deverá operar em modo somente leitura por padrão, ter teto explícito de passos e custo e exigir aprovação humana antes de qualquer ação externa.
-
-**Processamento assíncrono com polling:** O envio do lote retorna `202 Accepted` imediatamente enquanto a fila roda em segundo plano, permitindo que o front-end acompanhe o progresso em tempo real sem bloquear a requisição HTTP.
-
-### Privacidade e retenção
-
-Não envie dados pessoais ou sensíveis reais usando o **Gemini Free Tier**. O uso com clientes reais exige um tier pago sem retenção dos dados para treinamento, sujeito à decisão jurídica e operacional humana **C7**. Os lotes expiram automaticamente após 24 horas; a interface também permite usar **“Apagar lote agora”** para exclusão imediata. Os logs estruturados JSON mantêm apenas campos técnicos permitidos e não registram texto bruto dos documentos nem dados pessoais.
-
-## Limitações conhecidas
-
-- O armazenamento dos lotes processados é mantido em memória e diretório temporário com expiração automática (TTL), sendo reiniciado caso o servidor back-end seja encerrado.
-- Em chaves gratuitas (_Free Tier_) da API do Gemini, lotes muito grandes enviados em sequência rápida podem atingir o limite de requisições por minuto da cota gratuita; não use esse tier com dados pessoais ou sensíveis reais.
-- A identificação automática do nome do cliente depende da presença da razão social ou nome no corpo do documento; quando ausente, o sistema agrupa como _Cliente Não Identificado_ para ajuste manual na tabela.
-
-## O que eu faria diferente com mais uma semana
-
-Com mais tempo, eu priorizaria:
-
-1. Persistir o histórico de lotes e configurações de clientes em banco de dados (PostgreSQL/SQLite) com autenticação por escritório;
-2. Adicionar integração direta com armazenamento em nuvem (Google Drive ou SharePoint) para importar pastas sem precisar baixar e compactar manualmente;
-3. Implementar envio via _Server-Sent Events_ (SSE) ou WebSockets no lugar de _polling_ para atualizar o progresso de cada arquivo em tempo real.
-
-# Autor: Murillo Antonio Bento
-<img width=100% src="https://capsule-render.vercel.app/api?type=waving&color=8F0D87&height=120&section=footer"/>
+The `.specs/` directory preserves the project's spec-driven development history.
