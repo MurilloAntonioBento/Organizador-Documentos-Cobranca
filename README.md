@@ -203,10 +203,14 @@ npm run dev
 
 **Processamento assíncrono com polling:** O envio do lote retorna `202 Accepted` imediatamente enquanto a fila roda em segundo plano, permitindo que o front-end acompanhe o progresso em tempo real sem bloquear a requisição HTTP.
 
+### Privacidade e retenção
+
+Não envie dados pessoais ou sensíveis reais usando o **Gemini Free Tier**. O uso com clientes reais exige um tier pago sem retenção dos dados para treinamento, sujeito à decisão jurídica e operacional humana **C7**. Os lotes expiram automaticamente após 24 horas; a interface também permite usar **“Apagar lote agora”** para exclusão imediata. Os logs estruturados JSON mantêm apenas campos técnicos permitidos e não registram texto bruto dos documentos nem dados pessoais.
+
 ## Limitações conhecidas
 
 - O armazenamento dos lotes processados é mantido em memória e diretório temporário com expiração automática (TTL), sendo reiniciado caso o servidor back-end seja encerrado.
-- Em chaves gratuitas (_Free Tier_) da API do Gemini, lotes muito grandes enviados em sequência rápida podem atingir o limite de requisições por minuto da cota gratuita.
+- Em chaves gratuitas (_Free Tier_) da API do Gemini, lotes muito grandes enviados em sequência rápida podem atingir o limite de requisições por minuto da cota gratuita; não use esse tier com dados pessoais ou sensíveis reais.
 - A identificação automática do nome do cliente depende da presença da razão social ou nome no corpo do documento; quando ausente, o sistema agrupa como _Cliente Não Identificado_ para ajuste manual na tabela.
 
 ## O que eu faria diferente com mais uma semana

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ShieldAlert } from "lucide-react";
+import { Clock3 } from "lucide-react";
 import type { PresetChecklist } from "../types/batch";
 
 function formatTelefoneDigits(digits: string): string {
@@ -159,16 +159,14 @@ export function ConfigPanel({
       )}
 
       <div className="flex items-start gap-2.5 rounded-xl bg-slate-50 px-4 py-3 text-[11px] leading-relaxed text-slate-600">
-        <ShieldAlert
+        <Clock3
           className="mt-0.5 h-3.5 w-3.5 shrink-0 text-slate-400"
           aria-hidden="true"
         />
         <p>
-          <strong className="font-semibold text-slate-700">
-            Aviso de privacidade (LGPD):
-          </strong>{" "}
-          em ambiente com chave Gemini Free Tier, evite documentos reais com dados
-          sensíveis. Em produção, use chave Paid Tier.
+          <strong className="font-semibold text-slate-700">Retenção do lote:</strong>{" "}
+          os lotes expiram automaticamente após 24 horas. Depois do processamento,
+          use “Apagar lote agora” para excluir o lote imediatamente.
         </p>
       </div>
     </div>

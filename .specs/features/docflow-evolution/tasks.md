@@ -56,8 +56,8 @@
   Branch: `feat/phase4-security-lgpd` (PR 7, combined with S12)
   Where: `backend/app/services/gemini_classifier.py`, `backend/app/schemas.py`, `backend/app/domain/sanitizer.py`, `backend/app/services/zip_exporter.py`, `backend/app/services/pdf_extractor.py`, `backend/app/services/pipeline.py`, `backend/app/config.py`
 
-- [ ] **S12** Fase 4 LGPD UI/docs and deletion/privacy warnings - SEC-05
-  Branch: `feat/phase4-lgpd-ui` (PR 7b)
+- [x] **S12** Fase 4 LGPD UI/docs and deletion/privacy warnings - SEC-05
+  Branch: `feat/phase4-security-lgpd` (PR 7, combined with S8)
   Where: `frontend/src/components/UploadDropzone.tsx`, `frontend/src/components/ConfigPanel.tsx`, `README.md`
 
 - [ ] **S9** Fase 5 English README, ADRs and pilot/showcase drafts - DOCS-01, DOCS-02, DOCS-03, XCT-05
@@ -85,7 +85,7 @@
 **Run EVAL-01-EVAL-03**: `python -m evals.run --mode offline`
 **Run EVAL-04-EVAL-06**: `pytest -v backend/tests/test_gemini_classifier.py backend/tests/test_api_pipeline_and_audit.py -k "EVAL-04 or EVAL-05 or EVAL-06"`
 **Run SEC-01-SEC-04**: `python -m pytest -v backend/tests/test_gemini_classifier.py backend/tests/test_domain_sanitizer.py backend/tests/test_security_and_health.py backend/tests/test_api_pipeline_and_audit.py backend/tests/test_api_ingestion.py backend/tests/test_api_export_and_lifecycle.py backend/tests/test_config.py -k "SEC_01 or SEC_02 or SEC_03 or SEC_04"`
-**Run SEC-05**: `pytest -v backend/tests/test_security_and_health.py; npm --prefix frontend test -- --run --reporter=verbose -t "SEC-05"`
+**Run SEC-05**: `python -m pytest -v backend/tests/test_security_and_health.py; python -m pytest -v backend/tests/test_eval_observability.py -k "SEC_05"; npm --prefix frontend test -- --run --reporter=verbose -t "SEC-05"`
 
 ## Checks
 
