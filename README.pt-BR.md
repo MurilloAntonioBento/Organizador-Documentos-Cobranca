@@ -213,6 +213,7 @@ Não envie dados pessoais ou sensíveis reais usando o **Gemini Free Tier**. O u
 
 - O armazenamento dos lotes processados é mantido em memória e diretório temporário com expiração automática (TTL), sendo reiniciado caso o servidor back-end seja encerrado.
 - Em chaves gratuitas (_Free Tier_) da API do Gemini, lotes muito grandes enviados em sequência rápida podem atingir o limite de requisições por minuto da cota gratuita; não use esse tier com dados pessoais ou sensíveis reais.
+- Para espaçar as chamadas dos evals live no Free Tier, configure `GEMINI_API_KEY` e execute `python -m evals.run --mode live --delay-seconds 4` (ou defina `EVAL_LIVE_DELAY_SECONDS=4`).
 - A identificação automática do nome do cliente depende da presença da razão social ou nome no corpo do documento; quando ausente, o sistema agrupa como _Cliente Não Identificado_ para ajuste manual na tabela.
 
 ## O que eu faria diferente com mais uma semana
