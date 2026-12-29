@@ -1,5 +1,11 @@
-import { useState } from "react";
-import { Check, Copy, ExternalLink, MessageCircle } from "lucide-react";
+import { useId, useState } from "react";
+import {
+  AlertTriangle,
+  Check,
+  Copy,
+  ExternalLink,
+  MessageCircle,
+} from "lucide-react";
 import type { ChecklistCliente, MensagemWhatsApp } from "../types/batch";
 
 interface WhatsAppCardProps {
@@ -21,9 +27,11 @@ export function WhatsAppCard({
   checklists,
   telefoneWhatsApp,
 }: WhatsAppCardProps) {
+  const reviewConfirmId = useId();
   const [selectedIdx, setSelectedIdx] = useState(0);
   const [copied, setCopied] = useState(false);
   const [copyError, setCopyError] = useState<string | null>(null);
+  const [reviewConfirmed, setReviewConfirmed] = useState(false);
 
   if (mensagens.length === 0) {
     return (
@@ -36,7 +44,10 @@ export function WhatsAppCard({
             Cobrança via WhatsApp
           </h2>
         </div>
-        <p className="mt-3 text-xs leading-relaxed text-slate-500">
+        <p
+          role="status"
+          className="mt-3 text-xs leading-relaxed text-slate-600"
+        >
           Nenhum documento válido classificado para gerar mensagem de cobrança.
         </p>
       </div>
@@ -48,9 +59,16 @@ export function WhatsAppCard({
   const activeChecklist = checklists.find(
     (c) => c.cliente_identificado === active.cliente_identificado
   );
-  const waUrl = buildWhatsAppUrl(telefoneWhatsApp, active.mensagem);
+  const reviewRequired =
+    active.requer_revisao ||
+    active.cliente_identificado === "Cliente Não Identificado";
+  const canSend = !reviewRequired || reviewConfirmed;
+  const waUrl = canSend
+    ? buildWhatsAppUrl(telefoneWhatsApp, active.mensagem)
+    : undefined;
 
   async function handleCopy() {
+    if (!canSend) return;
     setCopyError(null);
     try {
       if (navigator.clipboard?.writeText) {
@@ -111,6 +129,8 @@ export function WhatsAppCard({
               onChange={(e) => {
                 setSelectedIdx(Number(e.target.value));
                 setCopied(false);
+                setReviewConfirmed(false);
+                setCopyError(null);
               }}
               className="min-h-11 w-full rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-xs text-slate-800 outline-none transition-[border-color,box-shadow] duration-150 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 sm:min-h-0"
             >
@@ -120,6 +140,44 @@ export function WhatsAppCard({
                 </option>
               ))}
             </select>
+          </div>
+        )}
+
+        {reviewRequired && (
+          <div
+            role="alert"
+            className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-amber-950"
+          >
+            <div className="flex items-start gap-2">
+              <AlertTriangle
+                className="mt-0.5 h-4 w-4 shrink-0 text-amber-800"
+                aria-hidden="true"
+              />
+              <div className="min-w-0">
+                <p className="text-xs font-semibold">
+                  Revise os dados antes de enviar
+                </p>
+                <p className="mt-1 break-words text-xs leading-relaxed">
+                  {active.motivo_revisao ??
+                    "Há dados que precisam ser revisados antes do envio."}
+                </p>
+                <label
+                  htmlFor={reviewConfirmId}
+                  className="mt-3 flex min-h-11 cursor-pointer items-center gap-2 text-xs font-medium leading-relaxed"
+                >
+                  <input
+                    id={reviewConfirmId}
+                    type="checkbox"
+                    checked={reviewConfirmed}
+                    onChange={(event) =>
+                      setReviewConfirmed(event.target.checked)
+                    }
+                    className="h-4 w-4 shrink-0 accent-amber-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-900"
+                  />
+                  Confirmo que revisei os dados e a mensagem.
+                </label>
+              </div>
+            </div>
           </div>
         )}
 
@@ -157,8 +215,9 @@ export function WhatsAppCard({
           <button
             type="button"
             onClick={handleCopy}
+            disabled={!canSend}
             aria-live="polite"
-            className={`inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg border px-3 py-2.5 text-xs font-semibold transition duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 sm:min-h-0 ${
+            className={`inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg border px-3 py-2.5 text-xs font-semibold transition duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 sm:min-h-0 ${
               copied
                 ? "border-emerald-200 bg-emerald-50 text-emerald-700"
                 : "border-slate-300 bg-white text-slate-700 hover:border-slate-400 hover:bg-slate-50"
@@ -180,15 +239,26 @@ export function WhatsAppCard({
             )}
           </button>
 
-          <a
-            href={waUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg bg-[#1a7f37] px-3 py-2.5 text-xs font-semibold text-white shadow-sm transition duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-[#156b2f] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2 sm:min-h-0"
-          >
-            <ExternalLink className="h-4 w-4" aria-hidden="true" />
-            Abrir no WhatsApp Web
-          </a>
+          {canSend ? (
+            <a
+              href={waUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg bg-[#1a7f37] px-3 py-2.5 text-xs font-semibold text-white shadow-sm transition duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-[#156b2f] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2 sm:min-h-0"
+            >
+              <ExternalLink className="h-4 w-4" aria-hidden="true" />
+              Abrir no WhatsApp Web
+            </a>
+          ) : (
+            <button
+              type="button"
+              disabled
+              className="inline-flex min-h-11 cursor-not-allowed items-center justify-center gap-1.5 rounded-lg bg-slate-200 px-3 py-2.5 text-xs font-semibold text-slate-600 sm:min-h-0"
+            >
+              <ExternalLink className="h-4 w-4" aria-hidden="true" />
+              Confirme a revisão para continuar
+            </button>
+          )}
         </div>
       </div>
     </div>

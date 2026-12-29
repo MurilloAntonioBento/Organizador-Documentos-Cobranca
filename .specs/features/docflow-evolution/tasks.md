@@ -20,11 +20,11 @@
   Nota: `chore/phase1-env-and-model` (PR 1b) só roda após os gates `[HUMAN-ONLY]` C1 (`Get-FileHash .env, backend\.env`) e C2 (confirmação oficial do `GEMINI_MODEL` nos 6 arquivos: `config.py:17`, `.env.example:5`, `gemini_classifier.py:79`, `conftest.py:30`, `README.md:65`, `.specs/STATE.md:22`).
 
 - [x] **S2** Fase 1 backend: dead code removal, review guard and post-edit WhatsApp state - HYG-06, BUG-01, BUG-03
-  Branch: `fix/phase1-review-rules` (PR 2)
+  Branch: `fix/phase1-review-and-ui` (PR 2)
   Where: `backend/app/domain/rules.py`, `backend/app/services/pipeline.py`, `backend/app/schemas.py`, `backend/app/api/routes.py`
 
-- [ ] **S10** Fase 1 UI: WhatsApp warning, audit badge/cards and accessible states - BUG-02, UI-01, UI-02, XCT-04
-  Branch: `fix/phase1-audit-ui` (PR 2b)
+- [x] **S10** Fase 1 UI: WhatsApp warning, audit badge/cards and accessible states - BUG-02, UI-01, UI-02, XCT-04
+  Branch: `fix/phase1-review-and-ui` (PR 2, combined with S2)
   Where: `frontend/src/components/AuditTable.tsx`, `frontend/src/components/WhatsAppCard.tsx`, `frontend/src/types/batch.ts`, `frontend/src/index.css`
 
 - [ ] **S3** Fase 2 Docker Compose packaging, SQLite persistence and reconciled batch deletion - INFRA-01, INFRA-02, INFRA-03

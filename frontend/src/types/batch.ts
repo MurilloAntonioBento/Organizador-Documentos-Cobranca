@@ -65,6 +65,8 @@ export interface ChecklistCliente {
 export interface MensagemWhatsApp {
   cliente_identificado: string;
   mensagem: string;
+  requer_revisao: boolean;
+  motivo_revisao: string | null;
 }
 
 export interface MetricasBatch {

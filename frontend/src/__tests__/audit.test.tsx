@@ -93,4 +93,90 @@ describe("AuditTable", () => {
     await user.click(screen.getByRole("button", { name: /Tentar novamente/i }));
     expect(onRetryDoc).toHaveBeenCalledWith("d2");
   });
+
+  it("UI-01 keeps duplicate details behind a compact expandable badge", async () => {
+    const user = userEvent.setup();
+    const duplicateDoc = {
+      ...SAMPLE_DOCS[0],
+      alerta: {
+        ativo: true,
+        tipos: ["duplicidade" as const],
+        mensagem: "Possível duplicidade com: " + "documento_repetido_".repeat(12) + ".",
+      },
+    };
+
+    render(
+      <AuditTable
+        documentos={[duplicateDoc]}
+        downloadUrl="/api/batches/b1/download"
+        canDownload={true}
+        onSaveEdit={vi.fn()}
+        onRetryDoc={vi.fn()}
+      />
+    );
+
+    const badge = screen.getByText("Duplicado");
+    const details = badge.closest("details");
+    expect(details).toBeInTheDocument();
+    await user.click(badge);
+    expect(details).toHaveAttribute("open");
+  });
+
+  it("UI-02 exposes mobile card labels and edit action without a wide table", () => {
+    render(
+      <AuditTable
+        documentos={SAMPLE_DOCS.slice(0, 1)}
+        downloadUrl="/api/batches/b1/download"
+        canDownload={true}
+        onSaveEdit={vi.fn()}
+        onRetryDoc={vi.fn()}
+      />
+    );
+
+    expect(document.querySelector(".audit-table")).toBeInTheDocument();
+    expect(
+      document.querySelector('td[data-label="COMPETÊNCIA"]')
+    ).toBeInTheDocument();
+    expect(
+      document.querySelector('td[data-label="CONFIANÇA"]')
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Editar recibo_borrado.jpg" })
+    ).toHaveClass("focus-visible:ring-2");
+  });
+
+  it("XCT-04 gives an accessible empty state and high-contrast alert badge", () => {
+    const { rerender } = render(
+      <AuditTable
+        documentos={[]}
+        downloadUrl="/api/batches/b1/download"
+        canDownload={false}
+        onSaveEdit={vi.fn()}
+        onRetryDoc={vi.fn()}
+      />
+    );
+    expect(screen.getByRole("status")).toHaveTextContent(
+      "Nenhum documento para exibir neste lote."
+    );
+
+    rerender(
+      <AuditTable
+        documentos={[
+          {
+            ...SAMPLE_DOCS[0],
+            alerta: {
+              ativo: true,
+              tipos: ["duplicidade"],
+              mensagem: "Possível duplicidade com recibo.",
+            },
+          },
+        ]}
+        downloadUrl="/api/batches/b1/download"
+        canDownload={true}
+        onSaveEdit={vi.fn()}
+        onRetryDoc={vi.fn()}
+      />
+    );
+    expect(screen.getByText("Duplicado")).toHaveClass("bg-amber-100", "text-amber-950");
+  });
 });
