@@ -12,14 +12,14 @@
 - S8/S12-S13: matriz completa abaixo a partir da conclusão de `INFRA-07` e do gate da Fase 3
 **Build**: `python -m pytest -v backend/tests; npm --prefix frontend test -- --run --reporter=verbose; npm --prefix frontend run typecheck; npm --prefix frontend run build; ruff check backend; mypy backend/app; docker compose build; python scripts/check_openapi_types.py; pip-audit -r backend/requirements.txt; npm --prefix frontend audit`
 
-> Organizado por PR/branch independente (Fase 1 → Fase 5) para execução incremental (incluindo implementação da Fase 1 em outra ferramenta). Nenhum código de produção foi alterado ainda.
+> Organizado por PR/branch independente (Fase 1 → Fase 5) para execução incremental (incluindo implementação da Fase 1 em outra ferramenta).
 
 ## Slices
 
 - [x] **S1** Fase 1 hygiene, config path fix, brand alignment, README fixes and screenshot guide draft - HYG-01, HYG-02, HYG-03, HYG-04, HYG-05
   Branch: `chore/phase1-hygiene-docs` (PR 1)
   Where: `.gitignore`, `backend/app/config.py`, `README.md`, `docs/screenshot-guide.md`
-  Nota: `chore/phase1-env-and-model` (PR 1b) só roda após os gates `[HUMAN-ONLY]` C1 (`Get-FileHash .env, backend\.env`) e C2 (confirmação oficial do `GEMINI_MODEL` nos 6 arquivos: `config.py:17`, `.env.example:5`, `gemini_classifier.py:79`, `conftest.py:30`, `README.md:65`, `.specs/STATE.md:22`).
+  Nota: PR 1b (`chore/phase1-env-and-model`) fecha C1 após confirmação do usuário de que `.env` e `backend/.env` tinham hashes SHA-256 idênticos e remove a cópia da raiz. O modelo selecionado pelo usuário (`gemini-3.5-flash-lite`) é padronizado nos valores ativos; C2 permanece `[HUMAN-ONLY]` pendente de validação na documentação oficial antes da release.
 
 - [x] **S2** Fase 1 backend: dead code removal, review guard and post-edit WhatsApp state - HYG-06, BUG-01, BUG-03
   Branch: `fix/phase1-review-and-ui` (PR 2)
@@ -91,11 +91,11 @@
 
 Gates `[HUMAN-ONLY]` que testes automatizados não substituem:
 
-**C1** - Conferência de hash local `Get-FileHash .env, backend\.env` (sem exibir conteúdo) antes de remover `.env` da raiz (HYG-02)
-Proof: saída de `Get-FileHash` confirmada pelo usuário antes do PR 1b
+**C1** - Conferência dos hashes locais de `.env` e `backend/.env` (sem exibir conteúdo) antes de remover `.env` da raiz (HYG-02) — **concluído**
+Proof: usuário confirmou que `sha256sum .env backend/.env` produziu hashes idênticos (`2a90c03bfc79e6fc5ade8d477d261316fc22e956c4ba22c8448e9c74ba1de3e0`); `.env` da raiz removido e `backend/.env` preservado.
 
-**C2** - Verificação oficial do ID ativo de `GEMINI_MODEL` na documentação do Google AI Studio antes de padronizar os 6 arquivos (HYG-04)
-Proof: confirmação explícita do usuário com ID oficial antes do PR 1b
+**C2** - Verificação oficial de que `gemini-3.5-flash-lite` é o ID ativo de `GEMINI_MODEL` na documentação do Google AI Studio — **pendente antes da release** (HYG-04)
+Proof: o usuário selecionou `gemini-3.5-flash-lite` para padronização neste PR; a confirmação na documentação oficial ainda não foi realizada.
 
 **C3** - Recaptura de screenshots desktop/mobile (revisão humana real) e GIF/vídeo de 20–30 s seguindo `docs/screenshot-guide.md` (HYG-05)
 Proof: arquivos atualizados em `docs/` pós PR 2
