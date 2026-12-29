@@ -3,7 +3,7 @@ from __future__ import annotations
 import tempfile
 from pathlib import Path
 
-from pydantic import SecretStr, field_validator
+from pydantic import Field, SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -21,6 +21,9 @@ class Settings(BaseSettings):
     temp_storage_dir: Path = Path(tempfile.gettempdir()) / "organizador_batches"
     sqlite_db_path: Path = Path(tempfile.gettempdir()) / "organizador_batches" / "docflow.db"
     batch_ttl_seconds: int = 86400
+    daily_upload_limit_per_ip: int = Field(default=10, ge=0)
+    rate_limit_secret: SecretStr = SecretStr("")
+    trust_proxy_headers: bool = False
 
     max_request_bytes: int = 120 * 1024 * 1024
     max_file_bytes: int = 20 * 1024 * 1024

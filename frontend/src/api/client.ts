@@ -79,6 +79,12 @@ export function createBatch(params: {
   });
 }
 
+export function loadDemoBatch(): Promise<BatchResponse> {
+  return requestJson<BatchResponse>("/api/batches/demo", {
+    method: "POST",
+  });
+}
+
 export function fetchBatch(batchId: string): Promise<BatchResponse> {
   return requestJson<BatchResponse>(`/api/batches/${encodeURIComponent(batchId)}`);
 }

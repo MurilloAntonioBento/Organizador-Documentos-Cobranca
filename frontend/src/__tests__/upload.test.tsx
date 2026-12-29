@@ -163,6 +163,36 @@ describe("App 2-screen flow", () => {
       expect.objectContaining({ method: "DELETE" })
     );
   });
+
+  it("INFRA-05 loads the synthetic demo without selecting or uploading files", async () => {
+    const user = userEvent.setup();
+    const fetch = vi.spyOn(globalThis, "fetch").mockImplementation(async (input, init) => {
+      const url = String(input);
+      if (url.includes("/api/presets")) {
+        return new Response(JSON.stringify(PRESETS), { status: 200 });
+      }
+      if (url === "/api/batches/demo" && init?.method === "POST") {
+        return new Response(JSON.stringify(COMPLETED_BATCH), { status: 200 });
+      }
+      return new Response("not found", { status: 404 });
+    });
+
+    render(<App />);
+    expect(screen.getByRole("note")).toHaveTextContent(
+      "não envie documentos reais com dados sensíveis ou pessoais"
+    );
+    await user.click(
+      screen.getByRole("button", {
+        name: "Testar com lote de exemplo (dados fictícios)",
+      })
+    );
+
+    expect(await screen.findByText("Total de Arquivos Processados")).toBeInTheDocument();
+    expect(fetch).toHaveBeenCalledWith(
+      "/api/batches/demo",
+      expect.objectContaining({ method: "POST" })
+    );
+  });
 });
 
 it("mostra o prefixo +55 com bandeira fora do input de WhatsApp", () => {

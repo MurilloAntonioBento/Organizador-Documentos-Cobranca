@@ -33,7 +33,7 @@
   Branch: `feat/phase2-infra-demo-ci` (combined Phase 2 PR)
   Where: `backend/Dockerfile`, `frontend/Dockerfile`, `docker-compose.yml`, `backend/app/config.py`, `backend/app/services/storage.py`
 
-- [ ] **S4** Fase 2 demo and IP rate limit - INFRA-05, INFRA-06
+- [x] **S4** Fase 2 demo and IP rate limit - INFRA-05, INFRA-06
   Branch: `feat/phase2-infra-demo-ci` (combined Phase 2 PR)
   Where: `backend/app/api/routes.py`, `backend/fixtures/demo/`, `backend/app/config.py`, `frontend/src/components/UploadDropzone.tsx`
 
@@ -79,8 +79,8 @@
 **Run INFRA-01-INFRA-03**: `python -m pytest -v backend/tests/test_infra_storage.py; docker compose build`
 **Run INFRA-02**: `python -m pytest -v backend/tests/test_infra_storage.py -k "INFRA_02"`
 **Run INFRA-03**: `python -m pytest -v backend/tests/test_infra_storage.py -k "INFRA_03"; npm --prefix frontend test -- --run --reporter=verbose -t "INFRA-03"`
-**Run INFRA-05**: `python -m pytest -v backend/tests/test_infra_demo_and_rate_limit.py -k "INFRA-05"`
-**Run INFRA-06**: `python -m pytest -v backend/tests/test_infra_demo_and_rate_limit.py -k "INFRA-06"`
+**Run INFRA-05**: `python -m pytest -v backend/tests/test_infra_demo_and_rate_limit.py -k "INFRA_05"; npm --prefix frontend test -- --run --reporter=verbose -t "INFRA-05"`
+**Run INFRA-06**: `python -m pytest -v backend/tests/test_infra_demo_and_rate_limit.py -k "INFRA_06"`
 **Run INFRA-07-XCT-03**: `python -m pytest -v backend/tests; npm --prefix frontend test -- --run --reporter=verbose; ruff check backend; mypy backend/app; npm --prefix frontend run typecheck; npm --prefix frontend run build; docker compose build; python scripts/check_openapi_types.py; pip-audit -r backend/requirements.txt; npm --prefix frontend audit`
 **Run EVAL-01-EVAL-03**: `python -m evals.run --mode offline`
 **Run EVAL-04-EVAL-06**: `pytest -v backend/tests/test_gemini_classifier.py backend/tests/test_api_pipeline_and_audit.py -k "EVAL-04 or EVAL-05 or EVAL-06"`

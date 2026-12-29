@@ -6,6 +6,7 @@ import {
   fetchBatch,
   fetchPresets,
   getDownloadUrl,
+  loadDemoBatch,
   retryDocumento,
   updateDocumento,
 } from "./api/client";
@@ -97,6 +98,21 @@ export function App() {
     }
   }
 
+  async function handleLoadDemo() {
+    if (isProcessing) return;
+    setError(null);
+    setSubmitting(true);
+    try {
+      const demo = await loadDemoBatch();
+      setBatch(demo);
+      setFiles([]);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Não foi possível carregar a demonstração.");
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
   async function handleSaveEdit(docId: string, payload: UpdateDocumentoPayload) {
     if (!batch) return;
     setError(null);
@@ -181,6 +197,7 @@ export function App() {
               <UploadDropzone
                 files={files}
                 onFilesChange={setFiles}
+                onLoadDemo={() => void handleLoadDemo()}
                 disabled={isProcessing}
               />
 

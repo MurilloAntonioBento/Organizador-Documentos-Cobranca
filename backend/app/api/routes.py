@@ -1,7 +1,13 @@
 from __future__ import annotations
 
+import asyncio
+import hashlib
+import json
 import re
+import shutil
+import uuid
 from datetime import datetime, timedelta, timezone
+from pathlib import Path
 from typing import Optional
 
 from fastapi import APIRouter, BackgroundTasks, Depends, File, Form, HTTPException, Request, Response, UploadFile
@@ -82,6 +88,57 @@ async def presets() -> list[PresetChecklist]:
     return list_presets()
 
 
+def _client_ip(request: Request, trust_proxy_headers: bool) -> str:
+    if trust_proxy_headers:
+        forwarded_for = request.headers.get("x-forwarded-for")
+        if forwarded_for:
+            first_ip = forwarded_for.split(",", maxsplit=1)[0].strip()
+            if first_ip:
+                return first_ip
+    return request.client.host if request.client is not None else "unknown"
+
+
+def _load_demo_batch(base_dir: Path, settings: Settings) -> BatchRecord:
+    fixture_dir = Path(__file__).resolve().parents[2] / "fixtures" / "demo"
+    payload = json.loads((fixture_dir / "batch.json").read_text(encoding="utf-8"))
+    batch_id = str(uuid.uuid4())
+    batch_dir = base_dir / batch_id
+    batch_dir.mkdir(parents=True, exist_ok=False)
+
+    fixture_file = fixture_dir / "nota_ficticia.pdf"
+    stored_file = batch_dir / fixture_file.name
+    shutil.copyfile(fixture_file, stored_file)
+    document = payload["documentos"][0]
+    document.update(
+        {
+            "sha256": hashlib.sha256(stored_file.read_bytes()).hexdigest(),
+            "stored_path": str(stored_file),
+        }
+    )
+    now = datetime.now(timezone.utc)
+    payload.update(
+        {
+            "batch_id": batch_id,
+            "created_at": now.isoformat(),
+            "expires_at": (
+                now + timedelta(seconds=settings.batch_ttl_seconds)
+            ).isoformat(),
+            "batch_dir": str(batch_dir),
+        }
+    )
+    return BatchRecord.model_validate(payload)
+
+
+@router.post("/batches/demo", response_model=BatchResponse)
+async def create_demo_batch(
+    settings: Settings = Depends(get_app_settings),
+    store: BatchStore = Depends(get_batch_store),
+) -> BatchResponse:
+    batch = await asyncio.to_thread(_load_demo_batch, store.base_dir, settings)
+    await store.create_batch(batch)
+    return batch.to_response()
+
+
 @router.post("/batches", response_model=BatchResponse, status_code=202)
 async def create_batch(
     request: Request,
@@ -117,6 +174,22 @@ async def create_batch(
         )
 
     normalized_phone = normalize_phone(telefone_whatsapp)
+
+    utc_date = datetime.now(timezone.utc).date().isoformat()
+    rate_limit_secret: bytes = request.app.state.rate_limit_secret
+    if not await store.consume_daily_upload(
+        client_ip=_client_ip(request, settings.trust_proxy_headers),
+        secret=rate_limit_secret,
+        daily_limit=settings.daily_upload_limit_per_ip,
+        day_utc=utc_date,
+    ):
+        raise HTTPException(
+            status_code=429,
+            detail=(
+                "Limite diário de envios atingido para este IP. "
+                "Tente novamente amanhã ou use o lote de exemplo."
+            ),
+        )
 
     try:
         result = await ingest_uploads(files=files, base_dir=store.base_dir, settings=settings)

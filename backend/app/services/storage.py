@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import asyncio
 import hashlib
+import hmac
 import json
 import logging
 import shutil
@@ -88,8 +89,30 @@ class BatchStore:
                 self._delete_batch, batch_id, purge_cache
             )
 
+    async def consume_daily_upload(
+        self,
+        client_ip: str,
+        secret: bytes,
+        daily_limit: int,
+        day_utc: str,
+    ) -> bool:
+        if daily_limit == 0:
+            return True
+        await self._ensure_initialized()
+        ip_hash = hmac.new(
+            secret,
+            f"{day_utc}:{client_ip}".encode("utf-8"),
+            hashlib.sha256,
+        ).hexdigest()
+        async with self._lock:
+            return await asyncio.to_thread(
+                self._consume_daily_upload, ip_hash, day_utc, daily_limit
+            )
+
     async def purge_expired(self) -> int:
         await self._ensure_initialized()
+        async with self._lock:
+            await asyncio.to_thread(self._purge_stale_rate_limits)
         batch_ids = await asyncio.to_thread(self._batches_to_reconcile)
         removed = 0
         for batch_id in batch_ids:
@@ -172,6 +195,12 @@ class BatchStore:
                     result_json TEXT NOT NULL,
                     created_at TEXT NOT NULL
                 );
+                CREATE TABLE IF NOT EXISTS rate_limits (
+                    ip_hash TEXT NOT NULL,
+                    day_utc TEXT NOT NULL,
+                    count INTEGER NOT NULL,
+                    PRIMARY KEY (ip_hash, day_utc)
+                );
                 """
             )
             for preset in list_presets():
@@ -191,6 +220,34 @@ class BatchStore:
                         ),
                     ),
                 )
+
+    def _consume_daily_upload(
+        self, ip_hash: str, day_utc: str, daily_limit: int
+    ) -> bool:
+        with self._connection() as connection:
+            connection.execute("BEGIN IMMEDIATE")
+            row = connection.execute(
+                "SELECT count FROM rate_limits WHERE ip_hash = ? AND day_utc = ?",
+                (ip_hash, day_utc),
+            ).fetchone()
+            if row is not None and row["count"] >= daily_limit:
+                return False
+            connection.execute(
+                """
+                INSERT INTO rate_limits (ip_hash, day_utc, count)
+                VALUES (?, ?, 1)
+                ON CONFLICT(ip_hash, day_utc) DO UPDATE SET count = count + 1
+                """,
+                (ip_hash, day_utc),
+            )
+        return True
+
+    def _purge_stale_rate_limits(self) -> None:
+        day_utc = datetime.now(timezone.utc).date().isoformat()
+        with self._connection() as connection:
+            connection.execute(
+                "DELETE FROM rate_limits WHERE day_utc < ?", (day_utc,)
+            )
 
     def _write_batch(self, batch: BatchRecord) -> None:
         stored = batch.model_copy(deep=True)
