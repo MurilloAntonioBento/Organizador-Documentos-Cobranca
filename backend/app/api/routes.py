@@ -37,6 +37,7 @@ from app.services.gemini_classifier import DocumentClassifier, GeminiClassifier
 from app.services.ingestion import IngestionError, ingest_uploads
 from app.services.pipeline import run_batch_pipeline
 from app.services.storage import BatchStore
+from app.services.telemetry import Telemetry
 from app.services.zip_exporter import build_organized_zip
 
 router = APIRouter(prefix="/api")
@@ -92,6 +93,14 @@ async def health(settings: Settings = Depends(get_app_settings)) -> HealthRespon
 @router.get("/presets", response_model=list[PresetChecklist])
 async def presets() -> list[PresetChecklist]:
     return list_presets()
+
+
+@router.get("/telemetry")
+async def telemetry(request: Request) -> dict:
+    metrics = request.app.state.telemetry
+    if not isinstance(metrics, Telemetry):
+        raise RuntimeError("Telemetry is not initialized.")
+    return metrics.snapshot()
 
 
 def _client_ip(request: Request, trust_proxy_headers: bool) -> str:
@@ -227,6 +236,7 @@ async def create_batch(
         store=store,
         settings=settings,
         classifier=classifier,
+        telemetry=request.app.state.telemetry,
     )
     return batch.to_response()
 

@@ -1,0 +1,41 @@
+name: Live evals (manual)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  live-evals:
+    name: Human-triggered Gemini evaluation
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.13
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+
+      - name: Install backend dependencies
+        run: python -m pip install -r backend/requirements.txt
+
+      - name: Run live evaluation
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
+        run: python -m evals.run --mode live
+
+      - name: Save live report and baseline
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: docflow-live-eval-results
+          path: |
+            evals/reports/latest.md
+            evals/baseline.json
+          if-no-files-found: warn

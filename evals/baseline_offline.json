@@ -1,0 +1,21 @@
+{
+  "metrics": {
+    "dataset_structure_rate": 1.0,
+    "fixture_schema_rate": 1.0,
+    "review_false_negative_rate": 0.0,
+    "deterministic_security_rate": 1.0,
+    "fixture_field_match_rates": {
+      "cliente_identificado": 1.0,
+      "categoria": 1.0,
+      "competencia": 1.0,
+      "nome_sugerido": 1.0,
+      "confianca": 1.0,
+      "justificativa": 1.0
+    },
+    "cache_savings": {
+      "uncached_llm_calls": 42,
+      "cached_llm_calls": 39,
+      "llm_calls_saved": 3
+    }
+  }
+}

@@ -2,7 +2,11 @@ from types import SimpleNamespace
 
 import asyncio
 
-from app.services.gemini_classifier import ClassifierError, GeminiClassifier
+from app.services.gemini_classifier import (
+    ClassificationResult,
+    ClassifierError,
+    GeminiClassifier,
+)
 
 
 class ApiError(Exception):
@@ -34,7 +38,11 @@ def test_uses_fallback_model_when_primary_is_unavailable():
 
     result = asyncio.run(classifier.classify_text("doc.pdf", "conteudo", "2026-12"))
 
-    assert result.cliente_identificado == "Cliente X"
+    assert isinstance(result, ClassificationResult)
+    assert result.data.cliente_identificado == "Cliente X"
+    assert result.model_used == "gemini-fallback"
+    assert result.fallback_triggered is True
+    assert result.attempt_count == 2
     assert models.called == ["gemini-primary", "gemini-fallback"]
 
 
@@ -80,6 +88,9 @@ def test_classify_bytes_sends_inline_pdf_part_and_parses_json():
                 '{"cliente_identificado":"Padaria Sol LTDA","categoria":"Nota Fiscal",'
                 '"competencia":"2026-12","nome_sugerido":"2026-12_PadariaSol_NotaFiscal.pdf",'
                 '"confianca":95,"justificativa":"DANFE identificada."}'
+            ), usage_metadata=SimpleNamespace(
+                prompt_token_count=21,
+                candidates_token_count=8,
             ))
 
     classifier = GeminiClassifier("test-key", model="gemini-primary", max_retries=0)
@@ -91,8 +102,12 @@ def test_classify_bytes_sends_inline_pdf_part_and_parses_json():
         classifier.classify_bytes("scan_01.pdf", pdf_bytes, "application/pdf", "2026-12")
     )
 
-    assert result.cliente_identificado == "Padaria Sol LTDA"
-    assert result.categoria.value == "Nota Fiscal"
+    assert result.data.cliente_identificado == "Padaria Sol LTDA"
+    assert result.data.categoria.value == "Nota Fiscal"
+    assert result.model_used == "gemini-primary"
+    assert result.attempt_count == 1
+    assert result.tokens_in == 21
+    assert result.tokens_out == 8
     assert len(models.contents) == 2
     part = models.contents[1]
     assert isinstance(part, types.Part)
