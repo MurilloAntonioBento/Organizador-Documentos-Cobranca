@@ -76,6 +76,9 @@ O DocFlow é um pipeline que usa **Structured Outputs** do Gemini, não um agent
 
 Não processe dados reais de clientes com o Gemini Free Tier. O uso com clientes reais exige um tier pago de API configurado sem retenção de dados para treinamento, além das aprovações jurídicas e operacionais ainda pendentes, registradas como **C7**. O conjunto de evals e as fixtures da demo contêm apenas dados sintéticos.
 
+O uso atual do Gemini Free Tier é exclusivo para portfólio, demonstração e dados fictícios/sintéticos; demo não exige pagamento.
+Antes de qualquer piloto com dados reais, consulte o [checklist de governança/LGPD](docs/GOVERNANCA_LGPD.md).
+
 ## Limitações conhecidas
 
 - A demo pública ainda não está implantada; C4 continua pendente.

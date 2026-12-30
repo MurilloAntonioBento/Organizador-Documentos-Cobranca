@@ -76,6 +76,9 @@ DocFlow is a pipeline using Gemini **Structured Outputs**, not an autonomous age
 
 Do not process real client data with the Gemini Free Tier. Real-client use requires a paid API tier configured without data retention for training, plus the outstanding legal and operational approval tracked as **C7**. The eval dataset and demo fixtures are synthetic.
 
+Current Gemini Free Tier use is exclusively for portfolio, demonstrations, and fictional/synthetic data; demos do not require payment.
+Before any pilot with real data, consult the [governance/LGPD checklist](docs/GOVERNANCA_LGPD.md).
+
 ## Known limitations
 
 - The public demo is not deployed; C4 remains pending.
