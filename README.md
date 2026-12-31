@@ -1,4 +1,4 @@
-<img width="1376" height="765" alt="image" src="https://github.com/user-attachments/assets/eee6f14c-b693-446f-8d49-e5d97849cd2d" />> [Leia em inglês](README.en.md)
+[Leia em inglês](README.en.md)
 
 # DocFlow
 
