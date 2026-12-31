@@ -1,4 +1,4 @@
-> [Leia em inglês](README.en.md)
+<img width="1376" height="765" alt="image" src="https://github.com/user-attachments/assets/eee6f14c-b693-446f-8d49-e5d97849cd2d" />> [Leia em inglês](README.en.md)
 
 # DocFlow
 
@@ -6,7 +6,7 @@ O DocFlow é um pipeline de triagem documental que classifica arquivos de cobran
 
 [![CI](https://github.com/MurilloAntonioBento/Organizador-Documentos-Cobranca/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/MurilloAntonioBento/Organizador-Documentos-Cobranca/actions/workflows/ci.yml)
 
-**Demo (interface):** https://organizador-documentos-cobranca.vercel.app/ — backend não publicado na nuvem (execução completa via `docker compose up --build`).
+**Demo pública:** https://organizador-documentos-cobranca.vercel.app/ (frontend na Vercel + API no Render; a instância gratuita pode demorar ~50s no primeiro pedido após inatividade). Execução local completa via `docker compose up --build`.
 
 ## Capturas de tela
 
