@@ -6,7 +6,7 @@ DocFlow is a document-triage pipeline that classifies billing files, applies det
 
 [![CI](https://github.com/MurilloAntonioBento/Organizador-Documentos-Cobranca/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/MurilloAntonioBento/Organizador-Documentos-Cobranca/actions/workflows/ci.yml)
 
-**Demo (UI):** https://organizador-documentos-cobranca.vercel.app/ — backend not hosted publicly (full flow via `docker compose up --build`).
+**Public demo:** https://organizador-documentos-cobranca.vercel.app/ (frontend on Vercel + API on Render; the free instance may take ~50s on the first request after inactivity). Full local setup via `docker compose up --build`.
 
 ## Screenshots
 
